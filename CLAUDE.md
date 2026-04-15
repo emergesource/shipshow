@@ -306,3 +306,14 @@ supabase/
 5. **Auth session handling** - Always call `supabase.auth.getClaims()` in the middleware before checking user state to prevent random logouts.
 
 6. **Database source of truth** - `supabase/schema.sql` is the source of truth for the database schema. Always build migrations from schema.sql and push them to the migrations directory. Never manually edit migrations directly - update schema.sql, generate migrations from it, then apply them.
+
+
+## Never do this
+- Offset pagination
+- Join tables in app code — use views
+- Put backend logic in Next.js API routes — use Edge Functions
+- Commit `.env` or any file with real keys
+- Edit generated type files by hand
+- Import one app's code from the other
+- Hardcoded colors, spacing, or font sizes — use tokens
+- Start implementing before the data model is agreed
