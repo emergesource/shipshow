@@ -10,7 +10,9 @@ create table profiles (
   subscription_plan text default 'free',
   subscription_current_period_end timestamptz,
   summaries_used_this_period integer default 0,
+  ai_enrichments_used_this_period integer default 0,
   period_start timestamptz default now(),
+  funnel_ltd_tier text default 'none',
   created_at timestamptz default now()
 );
 
@@ -117,6 +119,101 @@ create policy "Users can manage their own repositories" on repositories
     for all
     using ( auth.uid() = user_id )
     with check ( auth.uid() = user_id );
+
+
+-- ============================================================================
+-- FUNNEL_REPOS
+-- Repositories watched by the Issue Funnel feature
+-- ============================================================================
+create table funnel_repos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  github_repo_id bigint,
+  owner text,
+  name text,
+  full_name text,
+  last_synced_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+
+alter table funnel_repos enable row level security;
+grant select, insert, update, delete on table funnel_repos to authenticated;
+create policy "Users can manage their own funnel repos" on funnel_repos
+    for all
+    using ( auth.uid() = user_id )
+    with check ( auth.uid() = user_id );
+
+-- Index for fast lookups by github id
+create index idx_funnel_repos_github_id on funnel_repos(github_repo_id);
+
+
+-- ============================================================================
+-- FUNNEL_ISSUES
+-- Normalized GitHub issues for the funnel
+-- ============================================================================
+create table funnel_issues (
+  id uuid primary key default gen_random_uuid(),
+  funnel_repo_id uuid not null references funnel_repos(id) on delete cascade,
+  github_issue_id bigint not null,
+  title text,
+  body text,
+  labels jsonb default '[]'::jsonb,
+  created_at_github timestamptz,
+  updated_at_github timestamptz,
+  comments_count integer default 0,
+  is_bug boolean default false,
+  is_feature boolean default false,
+  state text,
+  score double precision default 0,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique (funnel_repo_id, github_issue_id)
+);
+
+alter table funnel_issues enable row level security;
+grant select, insert, update, delete on table funnel_issues to authenticated;
+create policy "Users can view funnel issues for their repos" on funnel_issues
+    for select
+    using ( funnel_repo_id in (select id from funnel_repos where user_id = auth.uid()) );
+create policy "Users can manage funnel issues for their repos" on funnel_issues
+    for all
+    using ( funnel_repo_id in (select id from funnel_repos where user_id = auth.uid()) )
+    with check ( funnel_repo_id in (select id from funnel_repos where user_id = auth.uid()) );
+
+create index idx_funnel_issues_github_id on funnel_issues(github_issue_id);
+create index idx_funnel_issues_score on funnel_issues(score desc);
+
+
+-- ============================================================================
+-- FUNNEL_ISSUE_AI
+-- AI enrichments for funnel issues
+-- ============================================================================
+create table funnel_issue_ai (
+  id uuid primary key default gen_random_uuid(),
+  funnel_issue_id uuid not null unique references funnel_issues(id) on delete cascade,
+  priority integer,
+  impact_type text,
+  reasoning text,
+  suggested_next_step text,
+  generated_at timestamptz default now(),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+alter table funnel_issue_ai enable row level security;
+grant select, insert, update, delete on table funnel_issue_ai to authenticated;
+create policy "Users can view AI enrichments for their issues" on funnel_issue_ai
+    for select
+    using ( funnel_issue_id in (select fi.id from funnel_issues fi join funnel_repos fr on fi.funnel_repo_id = fr.id where fr.user_id = auth.uid()) );
+create policy "Users can manage AI enrichments for their issues" on funnel_issue_ai
+    for all
+    using ( funnel_issue_id in (select fi.id from funnel_issues fi join funnel_repos fr on fi.funnel_repo_id = fr.id where fr.user_id = auth.uid()) )
+    with check ( funnel_issue_id in (select fi.id from funnel_issues fi join funnel_repos fr on fi.funnel_repo_id = fr.id where fr.user_id = auth.uid()) );
+
+create index idx_funnel_issue_ai_funnel_issue_id on funnel_issue_ai(funnel_issue_id);
+
 
 
 -- ============================================================================

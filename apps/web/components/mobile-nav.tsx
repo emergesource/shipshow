@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/nav-link";
-import { Menu, X, LayoutDashboard, FolderGit2, FileText, GitBranch, Users, Sparkles, Send, CreditCard } from "lucide-react";
+import { Menu, X, LayoutDashboard, FolderGit2, FileText, GitBranch, Users, Sparkles, Send, CreditCard, Target } from "lucide-react";
 
 export function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,6 +55,11 @@ export function MobileNav() {
             <div className="p-2">
               <NavLink href="/protected/messages" icon={Send} onClick={() => setIsOpen(false)}>
                 Messages
+              </NavLink>
+            </div>
+            <div className="p-2">
+              <NavLink href="/protected/funnel" icon={Target} onClick={() => setIsOpen(false)}>
+                Funnel
               </NavLink>
             </div>
             <div className="p-2">
