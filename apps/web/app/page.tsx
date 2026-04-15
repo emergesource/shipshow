@@ -12,7 +12,10 @@ export default function Home() {
             <Rocket className="h-6 w-6" />
             <span>SHIPSHOW</span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
+            <Link href="/pricing" className="font-mono text-sm font-medium hover:text-primary transition-colors">
+              Pricing
+            </Link>
             <ThemeSwitcher />
             <Link href="/auth/login">
               <Button variant="ghost" size="sm">

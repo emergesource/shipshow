@@ -1,7 +1,7 @@
 "use client";
 
 import { NavLink } from "@/components/nav-link";
-import { LayoutDashboard, FolderGit2, FileText, GitBranch, Users, Sparkles, Send } from "lucide-react";
+import { LayoutDashboard, FolderGit2, FileText, GitBranch, Users, Sparkles, Send, CreditCard } from "lucide-react";
 
 export function MainNav() {
   return (
@@ -28,6 +28,9 @@ export function MainNav() {
           </NavLink>
           <NavLink href="/protected/messages" icon={Send}>
             Messages
+          </NavLink>
+          <NavLink href="/protected/billing" icon={CreditCard}>
+            Billing
           </NavLink>
         </div>
       </div>
