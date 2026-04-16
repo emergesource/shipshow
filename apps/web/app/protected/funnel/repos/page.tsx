@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { GitBranch, RefreshCw } from "lucide-react";
 import { AddFunnelRepoButton } from "./add-repo-button";
-import { SyncFunnelRepoButton, RemoveFunnelRepoButton, AssignProjectSelect } from "./repo-actions";
+import { SyncFunnelRepoButton, RemoveFunnelRepoButton, AssignProjectSelect, SyncAllButton } from "./repo-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +46,10 @@ export default async function FunnelReposPage() {
             Repositories tracked in your issue funnel
           </p>
         </div>
-        <AddFunnelRepoButton existingRepoIds={existingRepoIds} />
+        <div className="flex items-center gap-2">
+          {repos.length > 0 && <SyncAllButton />}
+          <AddFunnelRepoButton existingRepoIds={existingRepoIds} />
+        </div>
       </div>
 
       {repos.length === 0 ? (

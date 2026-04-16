@@ -3,7 +3,45 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Trash2 } from "lucide-react";
-import { syncFunnelRepo, removeFunnelRepo, assignRepoToProject } from "./actions";
+import { syncFunnelRepo, removeFunnelRepo, assignRepoToProject, syncAllFunnelRepos } from "./actions";
+
+export function SyncAllButton() {
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function handleSyncAll() {
+    setLoading(true);
+    setMessage(null);
+    const result = await syncAllFunnelRepos();
+    if (result.failed && result.failed > 0) {
+      setMessage(`Synced ${result.total! - result.failed} / ${result.total}`);
+    } else {
+      setMessage(`All ${result.total} repos synced`);
+    }
+    setLoading(false);
+    setTimeout(() => setMessage(null), 4000);
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleSyncAll}
+        disabled={loading}
+        className="gap-1.5"
+      >
+        {loading ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <RefreshCw className="h-3.5 w-3.5" />
+        )}
+        Sync All
+      </Button>
+      {message && <span className="text-xs text-primary font-mono">{message}</span>}
+    </div>
+  );
+}
 
 interface FunnelRepoActionsProps {
   funnelRepoId: string;

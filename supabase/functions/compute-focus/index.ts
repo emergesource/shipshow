@@ -171,6 +171,7 @@ serve(async (req) => {
         .select(`
           id,
           github_issue_id,
+          issue_number,
           title,
           score,
           labels,
@@ -206,7 +207,9 @@ serve(async (req) => {
           due_date: null,
           is_overdue: false,
           labels,
-          url: `https://github.com/${repo.owner}/${repo.name}/issues/${issue.github_issue_id}`,
+          url: issue.issue_number
+            ? `https://github.com/${repo.owner}/${repo.name}/issues/${issue.issue_number}`
+            : `https://github.com/${repo.owner}/${repo.name}/issues`,
           context_name: `${repo.owner}/${repo.name}`,
           ai_priority: aiRow?.priority ?? null,
           ai_reasoning: aiRow?.reasoning ?? null,

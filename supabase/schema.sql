@@ -158,6 +158,7 @@ create table funnel_issues (
   id uuid primary key default gen_random_uuid(),
   funnel_repo_id uuid not null references funnel_repos(id) on delete cascade,
   github_issue_id bigint not null,
+  issue_number integer,
   title text,
   body text,
   labels jsonb default '[]'::jsonb,

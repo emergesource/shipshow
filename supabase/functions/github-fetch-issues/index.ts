@@ -99,6 +99,7 @@ serve(async (req) => {
       return {
         funnel_repo_id,
         github_issue_id: i.id,
+        issue_number: i.number,
         title: i.title,
         body: i.body || '',
         labels: labels,             // pass raw array; Supabase client serialises jsonb correctly

@@ -85,6 +85,25 @@ export async function removeFunnelRepo(funnelRepoId: string) {
   return { success: true };
 }
 
+export async function syncAllFunnelRepos() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Not authenticated" };
+
+  const { data: repos } = await supabase
+    .from("funnel_repos")
+    .select("id")
+    .eq("user_id", user.id);
+
+  if (!repos || repos.length === 0) return { success: true, total: 0 };
+
+  const results = await Promise.all(repos.map((r) => syncFunnelRepo(r.id)));
+  const failed = results.filter((r) => r.error).length;
+
+  revalidatePath("/protected/funnel/repos");
+  return { success: true, total: repos.length, failed };
+}
+
 export async function assignRepoToProject(funnelRepoId: string, projectId: string | null) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
