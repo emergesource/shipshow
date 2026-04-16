@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, Trash2 } from "lucide-react";
-import { syncFunnelRepo, removeFunnelRepo } from "./actions";
+import { syncFunnelRepo, removeFunnelRepo, assignRepoToProject } from "./actions";
 
 interface FunnelRepoActionsProps {
   funnelRepoId: string;
@@ -74,5 +74,49 @@ export function RemoveFunnelRepoButton({ funnelRepoId }: FunnelRepoActionsProps)
         <Trash2 className="h-3.5 w-3.5" />
       )}
     </Button>
+  );
+}
+
+interface AssignProjectSelectProps {
+  funnelRepoId: string;
+  currentProjectId: string | null;
+  projects: Array<{ id: string; name: string }>;
+}
+
+export function AssignProjectSelect({
+  funnelRepoId,
+  currentProjectId,
+  projects,
+}: AssignProjectSelectProps) {
+  const [value, setValue] = useState(currentProjectId ?? "");
+  const [saving, setSaving] = useState(false);
+
+  async function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const newVal = e.target.value;
+    setValue(newVal);
+    setSaving(true);
+    await assignRepoToProject(funnelRepoId, newVal || null);
+    setSaving(false);
+  }
+
+  if (projects.length === 0) return null;
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <select
+        value={value}
+        onChange={handleChange}
+        disabled={saving}
+        className="text-xs border border-border rounded-md px-2 py-1.5 bg-background text-foreground h-8 focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-60"
+      >
+        <option value="">No project</option>
+        {projects.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+      {saving && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+    </div>
   );
 }

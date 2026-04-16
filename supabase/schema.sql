@@ -128,6 +128,7 @@ create policy "Users can manage their own repositories" on repositories
 create table funnel_repos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
+  project_id uuid references projects(id) on delete set null,
   github_repo_id bigint,
   owner text,
   name text,

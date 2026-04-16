@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { FileText, GitCommit, StickyNote, CheckSquare, ListTodo } from "lucide-react";
+import { FileText, GitCommit, StickyNote, CheckSquare, ListTodo, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { RecapController } from "./recap-controller";
-import { getEvidenceCounts, getRecapProfile } from "./actions";
+import { getEvidenceCounts, getRecapProfile, getProjects } from "./actions";
 import { getPeriodDates, type RecapPeriod } from "./constants";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ async function getUser() {
 export default async function RecapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ period?: string; project?: string }>;
 }) {
   await getUser();
 
@@ -36,9 +36,12 @@ export default async function RecapPage({
       : "this-week"
   ) as RecapPeriod;
 
-  const [evidence, profile] = await Promise.all([
-    getEvidenceCounts(period),
+  const projectId = params.project ?? undefined;
+
+  const [evidence, profile, projects] = await Promise.all([
+    getEvidenceCounts(period, projectId),
     getRecapProfile(),
+    getProjects(),
   ]);
 
   const isPaid =
@@ -71,7 +74,7 @@ export default async function RecapPage({
         {PERIODS.map(({ value, label }) => (
           <Link
             key={value}
-            href={`?period=${value}`}
+            href={projectId ? `?period=${value}&project=${projectId}` : `?period=${value}`}
             className={cn(
               "px-4 py-1.5 rounded-md text-sm font-medium transition-colors",
               period === value
@@ -83,6 +86,37 @@ export default async function RecapPage({
           </Link>
         ))}
       </div>
+
+      {/* Project filter pills — only shown when user has projects */}
+      {projects.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`?period=${period}`}
+            className={cn(
+              "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
+              !projectId
+                ? "bg-foreground text-background border-foreground"
+                : "bg-muted text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground"
+            )}
+          >
+            All projects
+          </Link>
+          {projects.map((p) => (
+            <Link
+              key={p.id}
+              href={`?period=${period}&project=${p.id}`}
+              className={cn(
+                "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
+                projectId === p.id
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-muted text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground"
+              )}
+            >
+              {p.name}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* Evidence counts */}
       <div className="space-y-2">
@@ -119,6 +153,16 @@ export default async function RecapPage({
             — it will be brief.
           </p>
         )}
+        {projectId && evidence.commits === 0 && evidence.closedIssues === 0 && (
+          <p className="text-sm text-muted-foreground pt-1 flex items-center gap-1.5">
+            <GitBranch className="h-3.5 w-3.5 shrink-0" />
+            No repos assigned to this project.{" "}
+            <Link href="/protected/funnel/repos" className="text-primary hover:underline">
+              Assign repos
+            </Link>{" "}
+            to scope GitHub data.
+          </p>
+        )}
       </div>
 
       {/* Divider */}
@@ -135,6 +179,7 @@ export default async function RecapPage({
           isPaid={isPaid}
           usageCount={usageCount}
           usageLimit={usageLimit}
+          projectId={projectId}
         />
       </div>
     </div>

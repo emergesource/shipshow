@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { GitBranch, RefreshCw } from "lucide-react";
 import { AddFunnelRepoButton } from "./add-repo-button";
-import { SyncFunnelRepoButton, RemoveFunnelRepoButton } from "./repo-actions";
+import { SyncFunnelRepoButton, RemoveFunnelRepoButton, AssignProjectSelect } from "./repo-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,14 +18,20 @@ async function getFunnelRepos() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("funnel_repos")
-    .select("id, name, full_name, owner, github_repo_id, last_synced_at, funnel_issues(count)")
+    .select("id, name, full_name, owner, github_repo_id, last_synced_at, project_id, funnel_issues(count)")
     .order("created_at", { ascending: false });
+  return data || [];
+}
+
+async function getProjects() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("projects").select("id, name").order("name");
   return data || [];
 }
 
 export default async function FunnelReposPage() {
   await getUser();
-  const repos = await getFunnelRepos();
+  const [repos, projects] = await Promise.all([getFunnelRepos(), getProjects()]);
 
   const existingRepoIds = repos
     .map((r) => r.github_repo_id)
@@ -76,6 +82,11 @@ export default async function FunnelReposPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    <AssignProjectSelect
+                      funnelRepoId={repo.id}
+                      currentProjectId={repo.project_id ?? null}
+                      projects={projects}
+                    />
                     <SyncFunnelRepoButton funnelRepoId={repo.id} />
                     <RemoveFunnelRepoButton funnelRepoId={repo.id} />
                   </div>

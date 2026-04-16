@@ -93,17 +93,14 @@ async function fetchRepoClosedIssues(
 async function getClosedIssuesFromGitHub(
   userId: string,
   startISO: string,
-  endISO: string
+  endISO: string,
+  projectId?: string
 ): Promise<Array<{ title: string; closed_at: string }>> {
   const token = await getGitHubToken(userId);
   if (!token) return [];
 
   const supabase = await createClient();
-  const { data: repos } = await supabase
-    .from("funnel_repos")
-    .select("full_name")
-    .eq("user_id", userId)
-    .limit(10);
+  const repos = await resolveFunnelRepos(supabase, userId, projectId);
 
   if (!repos || repos.length === 0) return [];
 
@@ -118,17 +115,14 @@ async function getClosedIssuesFromGitHub(
 async function getCommitsFromGitHub(
   userId: string,
   startISO: string,
-  endISO: string
+  endISO: string,
+  projectId?: string
 ): Promise<Array<{ message: string; committed_at: string }>> {
   const token = await getGitHubToken(userId);
   if (!token) return [];
 
   const supabase = await createClient();
-  const { data: repos } = await supabase
-    .from("funnel_repos")
-    .select("full_name")
-    .eq("user_id", userId)
-    .limit(10);
+  const repos = await resolveFunnelRepos(supabase, userId, projectId);
 
   if (!repos || repos.length === 0) return [];
 
@@ -140,10 +134,71 @@ async function getCommitsFromGitHub(
   return results.flat();
 }
 
+// ── Repo resolution ──────────────────────────────────────────────────────────
+// When a projectId is supplied, resolve funnel_repos via the existing
+// project_repositories → repositories join (matched on github_repo_id).
+// Falls back to all user funnel_repos when no project is selected.
+
+async function resolveFunnelRepos(
+  supabase: Awaited<ReturnType<typeof import("@/lib/supabase/server").createClient>>,
+  userId: string,
+  projectId?: string
+): Promise<Array<{ full_name: string }>> {
+  if (!projectId) {
+    const { data } = await supabase
+      .from("funnel_repos")
+      .select("full_name")
+      .eq("user_id", userId)
+      .limit(10);
+    return (data ?? []).filter((r) => r.full_name);
+  }
+
+  // Get github_repo_ids linked to this project via project_repositories
+  const { data: projRepos } = await supabase
+    .from("project_repositories")
+    .select("repositories(github_repo_id)")
+    .eq("project_id", projectId)
+    .limit(10);
+
+  if (!projRepos || projRepos.length === 0) return [];
+
+  const githubIds = projRepos
+    .flatMap((pr) => {
+      const r = pr.repositories as Array<{ github_repo_id: number | null }> | { github_repo_id: number | null } | null;
+      if (!r) return [];
+      if (Array.isArray(r)) return r.map((x) => x.github_repo_id);
+      return [r.github_repo_id];
+    })
+    .filter((id): id is number => id !== null);
+
+  if (githubIds.length === 0) return [];
+
+  const { data: funnelRepos } = await supabase
+    .from("funnel_repos")
+    .select("full_name")
+    .eq("user_id", userId)
+    .in("github_repo_id", githubIds)
+    .limit(10);
+
+  return (funnelRepos ?? []).filter((r) => r.full_name);
+}
+
+// ── Projects ─────────────────────────────────────────────────────────────────
+
+export async function getProjects(): Promise<Array<{ id: string; name: string }>> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("id, name")
+    .order("name");
+  return data ?? [];
+}
+
 // ── Evidence gathering ────────────────────────────────────────────────────────
 
 export async function getEvidenceCounts(
-  period: RecapPeriod
+  period: RecapPeriod,
+  projectId?: string
 ): Promise<EvidenceCounts> {
   const supabase = await createClient();
   const {
@@ -165,11 +220,15 @@ export async function getEvidenceCounts(
 
   const [notesRes, todoistRes, commits, closedIssues] = await Promise.all([
     // Notes written in period (RLS scopes to user's projects)
-    supabase
-      .from("notes")
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", startISO)
-      .lte("created_at", endISO),
+    (() => {
+      let q = supabase
+        .from("notes")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", startISO)
+        .lte("created_at", endISO);
+      if (projectId) q = q.eq("project_id", projectId);
+      return q;
+    })(),
 
     // Is Todoist connected?
     supabase
@@ -178,11 +237,11 @@ export async function getEvidenceCounts(
       .eq("user_id", user.id)
       .eq("provider", "todoist"),
 
-    // Live GitHub commits from funnel_repos
-    getCommitsFromGitHub(user.id, startISO, endISO),
+    // Live GitHub commits from funnel_repos (scoped to project if selected)
+    getCommitsFromGitHub(user.id, startISO, endISO, projectId),
 
-    // Live closed issues from GitHub API
-    getClosedIssuesFromGitHub(user.id, startISO, endISO),
+    // Live closed issues from GitHub API (scoped to project if selected)
+    getClosedIssuesFromGitHub(user.id, startISO, endISO, projectId),
   ]);
 
   const todoistConnected = (todoistRes.count ?? 0) > 0;
@@ -200,7 +259,8 @@ export async function getEvidenceCounts(
 async function gatherEvidence(
   period: RecapPeriod,
   userId: string,
-  session: { access_token: string }
+  session: { access_token: string },
+  projectId?: string
 ) {
   const supabase = await createClient();
   const { start, end } = getPeriodDates(period);
@@ -208,18 +268,22 @@ async function gatherEvidence(
   const endISO = end.toISOString();
 
   const [notesRes, commits, closedIssues] = await Promise.all([
-    supabase
-      .from("notes")
-      .select("content, created_at")
-      .gte("created_at", startISO)
-      .lte("created_at", endISO)
-      .order("created_at", { ascending: true })
-      .limit(50),
+    (() => {
+      let q = supabase
+        .from("notes")
+        .select("content, created_at")
+        .gte("created_at", startISO)
+        .lte("created_at", endISO)
+        .order("created_at", { ascending: true })
+        .limit(50);
+      if (projectId) q = q.eq("project_id", projectId);
+      return q;
+    })(),
 
-    getCommitsFromGitHub(userId, startISO, endISO),
+    getCommitsFromGitHub(userId, startISO, endISO, projectId),
 
     // Live closed issues from GitHub API (sync only stores open issues)
-    getClosedIssuesFromGitHub(userId, startISO, endISO),
+    getClosedIssuesFromGitHub(userId, startISO, endISO, projectId),
   ]);
 
   // Fetch active Todoist tasks (non-fatal)
@@ -262,7 +326,8 @@ const PAID_LIMIT = 50;
 
 export async function generateRecap(
   period: RecapPeriod,
-  format: RecapFormat
+  format: RecapFormat,
+  projectId?: string
 ): Promise<RecapResult> {
   const supabase = await createClient();
 
@@ -327,7 +392,7 @@ export async function generateRecap(
   }
 
   const { start, end, label } = getPeriodDates(period);
-  const evidence = await gatherEvidence(period, user.id, sessionData.session);
+  const evidence = await gatherEvidence(period, user.id, sessionData.session, projectId);
 
   // Call generate-recap edge function
   const response = await fetch(

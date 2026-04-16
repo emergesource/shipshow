@@ -29,6 +29,7 @@ interface RecapControllerProps {
   isPaid: boolean;
   usageCount: number;
   usageLimit: number;
+  projectId?: string;
 }
 
 export function RecapController({
@@ -37,6 +38,7 @@ export function RecapController({
   isPaid,
   usageCount,
   usageLimit,
+  projectId,
 }: RecapControllerProps) {
   const [result, setResult] = useState<RecapResultType | null>(null);
   const [activeFormat, setActiveFormat] = useState<RecapFormat | null>(null);
@@ -49,7 +51,7 @@ export function RecapController({
     setActiveFormat(format);
     setError(null);
     startTransition(async () => {
-      const res = await generateRecap(period, format);
+      const res = await generateRecap(period, format, projectId);
       if (res.error) {
         setError(res.error);
         setResult(null);

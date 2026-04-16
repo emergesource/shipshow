@@ -85,6 +85,23 @@ export async function removeFunnelRepo(funnelRepoId: string) {
   return { success: true };
 }
 
+export async function assignRepoToProject(funnelRepoId: string, projectId: string | null) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("funnel_repos")
+    .update({ project_id: projectId })
+    .eq("id", funnelRepoId)
+    .eq("user_id", user.id);
+
+  if (error) return { error: "Failed to update project assignment" };
+
+  revalidatePath("/protected/funnel/repos");
+  return { success: true };
+}
+
 export async function syncFunnelRepo(funnelRepoId: string) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
