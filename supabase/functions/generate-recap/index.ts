@@ -13,16 +13,16 @@ const corsHeaders = {
 
 const SYSTEM_PROMPTS: Record<string, string> = {
   'client-update':
-    `You write professional client updates. Be concise, confident, and outcome-focused. Use first person. Avoid technical jargon. Focus on what was delivered and the value it provides. Keep it to 2–3 short paragraphs. No bullet lists — write in prose.`,
+    `You write professional client updates. Be concise, confident, and outcome-focused. Use first person. Avoid technical jargon. Focus on what was delivered and the value it provides. Keep it to 2–3 short paragraphs. No bullet lists — write in prose. Always describe the time period accurately using the period label provided in the evidence header — do not substitute it with vague terms like "this past week".`,
 
   'standup':
-    `You write brief standup updates. Always use exactly three bold section headers in this order: **Did**, **Doing**, **Blocked**. Under each header, write 1–3 concise bullet points. If nothing is blocked, write "Nothing" under Blocked. Be specific.`,
+    `You write brief standup updates. Always use exactly three bold section headers in this order: **Did**, **Doing**, **Blocked**. Under each header, write 1–3 concise bullet points. If nothing is blocked, write "Nothing" under Blocked. Be specific. Always describe the time period accurately using the period label provided in the evidence header.`,
 
   'release-notes':
-    `You write technical release notes in changelog format. Group entries under bold headers such as **Added**, **Changed**, **Fixed**, or **Removed** — only use the headers that apply. Each entry is a bullet point starting with a past-tense verb. Write for a developer audience. Be specific.`,
+    `You write technical release notes in changelog format. Group entries under bold headers such as **Added**, **Changed**, **Fixed**, or **Removed** — only use the headers that apply. Each entry is a bullet point starting with a past-tense verb. Write for a developer audience. Be specific. Always describe the time period accurately using the period label provided in the evidence header.`,
 
   'build-in-public':
-    `You write honest, personal "building in public" posts suitable for Twitter/X or LinkedIn. Write in first person, narrative style. Share what was worked on, what you learned, and what's next. Keep it engaging and authentic — 150 to 250 words. Skip hashtags.`,
+    `You write honest, personal "building in public" posts suitable for Twitter/X or LinkedIn. Write in first person, narrative style. Share what was worked on, what you learned, and what's next. Keep it engaging and authentic — 150 to 250 words. Skip hashtags. Always describe the time period accurately using the period label provided in the evidence header — do not substitute it with vague terms like "this past week" unless the period actually is a single week.`,
 };
 
 // ── Prompt builder ────────────────────────────────────────────────────────────

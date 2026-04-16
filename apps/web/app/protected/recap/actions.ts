@@ -145,12 +145,38 @@ async function resolveFunnelRepos(
   projectId?: string
 ): Promise<Array<{ full_name: string }>> {
   if (!projectId) {
-    const { data } = await supabase
-      .from("funnel_repos")
-      .select("full_name")
-      .eq("user_id", userId)
-      .limit(10);
-    return (data ?? []).filter((r) => r.full_name);
+    // All projects: combine funnel_repos + repos linked via project_repositories
+    const [funnelRes, allProjRepos] = await Promise.all([
+      supabase
+        .from("funnel_repos")
+        .select("full_name")
+        .eq("user_id", userId)
+        .limit(20),
+      supabase
+        .from("project_repositories")
+        .select("projects!inner(user_id), repositories(full_name)")
+        .eq("projects.user_id", userId)
+        .limit(20),
+    ]);
+
+    const seen = new Set<string>();
+
+    (funnelRes.data ?? [])
+      .map((r) => r.full_name)
+      .filter(Boolean)
+      .forEach((n) => seen.add(n!));
+
+    (allProjRepos.data ?? [])
+      .flatMap((pr) => {
+        const r = pr.repositories as Array<{ full_name: string | null }> | { full_name: string | null } | null;
+        if (!r) return [];
+        if (Array.isArray(r)) return r.map((x) => x.full_name);
+        return [r.full_name];
+      })
+      .filter((n): n is string => !!n)
+      .forEach((n) => seen.add(n));
+
+    return Array.from(seen).slice(0, 20).map((full_name) => ({ full_name }));
   }
 
   // Get github_repo_ids linked to this project via project_repositories
