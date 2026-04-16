@@ -71,11 +71,23 @@ function isPaid(profile: {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function SourceBadge({ source }: { source: "todoist" | "github" }) {
+function SourceBadge({
+  source,
+  contextName,
+}: {
+  source: "todoist" | "github";
+  contextName?: string | null;
+}) {
   if (source === "todoist") {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-orange-500/15 text-orange-600 border border-orange-500/20">
         Todoist
+        {contextName && (
+          <>
+            <span className="opacity-40">·</span>
+            <span className="opacity-70">{contextName}</span>
+          </>
+        )}
       </span>
     );
   }
@@ -83,6 +95,12 @@ function SourceBadge({ source }: { source: "todoist" | "github" }) {
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground border border-border">
       <GitBranch className="h-3 w-3" />
       GitHub
+      {contextName && (
+        <>
+          <span className="opacity-40">·</span>
+          <span>{contextName}</span>
+        </>
+      )}
     </span>
   );
 }
@@ -176,7 +194,7 @@ function UpNextRow({ item }: { item: FocusItem }) {
         <span className="font-mono text-xs text-muted-foreground tabular-nums w-8 shrink-0">
           {item.score.toFixed(1)}
         </span>
-        <SourceBadge source={item.source} />
+        <SourceBadge source={item.source} contextName={item.context_name} />
         <span className="flex-1 min-w-0 text-sm leading-snug truncate">
           {item.title}
         </span>
@@ -292,6 +310,11 @@ export default async function FocusPage() {
                   <DueChip dueDate={hero.due_date} isOverdue={hero.is_overdue} />
                 )}
               </div>
+              {hero.context_name && (
+                <p className="text-xs font-mono text-muted-foreground">
+                  {hero.context_name}
+                </p>
+              )}
               <h2 className="text-2xl font-semibold leading-snug">{hero.title}</h2>
             </div>
 

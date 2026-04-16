@@ -11,6 +11,8 @@ export interface FocusItem {
   is_overdue: boolean;
   labels: string[];
   url: string;
+  /** Todoist project name or GitHub owner/repo */
+  context_name: string | null;
   // Optional AI enrichment (GitHub issues only)
   ai_priority?: number | null;
   ai_reasoning?: string | null;

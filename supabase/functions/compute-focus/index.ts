@@ -21,6 +21,8 @@ export interface FocusItem {
   is_overdue: boolean;
   labels: string[];
   url: string;
+  /** Todoist project name or GitHub owner/repo */
+  context_name: string | null;
   // Optional AI enrichment (GitHub issues only)
   ai_priority?: number | null;
   ai_reasoning?: string | null;
@@ -115,12 +117,28 @@ serve(async (req) => {
         .single();
 
       if (oauthRow?.access_token) {
-        const res = await fetch('https://api.todoist.com/api/v1/tasks', {
-          headers: { 'Authorization': `Bearer ${oauthRow.access_token}` },
-        });
+        // Fetch projects and tasks in parallel
+        const [tasksRes, projectsRes] = await Promise.all([
+          fetch('https://api.todoist.com/api/v1/tasks', {
+            headers: { 'Authorization': `Bearer ${oauthRow.access_token}` },
+          }),
+          fetch('https://api.todoist.com/api/v1/projects', {
+            headers: { 'Authorization': `Bearer ${oauthRow.access_token}` },
+          }),
+        ]);
 
-        if (res.ok) {
-          const data = await res.json();
+        // Build project id → name map (non-fatal if it fails)
+        const projectNames: Record<string, string> = {};
+        if (projectsRes.ok) {
+          const projData = await projectsRes.json();
+          const projects: any[] = Array.isArray(projData) ? projData : (projData.results ?? []);
+          for (const p of projects) {
+            projectNames[String(p.id)] = p.name;
+          }
+        }
+
+        if (tasksRes.ok) {
+          const data = await tasksRes.json();
           // API v1 may return array directly or { results: [...] }
           const tasks: any[] = Array.isArray(data) ? data : (data.results ?? []);
 
@@ -134,10 +152,11 @@ serve(async (req) => {
               is_overdue: isTodoistOverdue(task),
               labels: Array.isArray(task.labels) ? task.labels : [],
               url: `https://todoist.com/app/task/${task.id}`,
+              context_name: task.project_id ? (projectNames[String(task.project_id)] ?? null) : null,
             });
           }
         } else {
-          console.error('Todoist API error:', res.status, await res.text());
+          console.error('Todoist API error:', tasksRes.status, await tasksRes.text());
         }
       }
     } catch (err) {
@@ -188,6 +207,7 @@ serve(async (req) => {
           is_overdue: false,
           labels,
           url: `https://github.com/${repo.owner}/${repo.name}/issues/${issue.github_issue_id}`,
+          context_name: `${repo.owner}/${repo.name}`,
           ai_priority: aiRow?.priority ?? null,
           ai_reasoning: aiRow?.reasoning ?? null,
           ai_impact_type: aiRow?.impact_type ?? null,
