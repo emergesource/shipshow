@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NavLink } from "@/components/nav-link";
-import { Menu, X, LayoutDashboard, FolderGit2, FileText, GitBranch, Users, Sparkles, Send, CreditCard, Target } from "lucide-react";
+import { Menu, X, Crosshair, FileText, Settings } from "lucide-react";
 
 export function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,48 +23,18 @@ export function MobileNav() {
         <div className="absolute top-16 left-0 right-0 bg-background border-b border-foreground/10 md:hidden z-50">
           <nav className="flex flex-col p-4 space-y-1">
             <div className="p-2">
-              <NavLink href="/protected" icon={LayoutDashboard} onClick={() => setIsOpen(false)}>
-                Dashboard
+              <NavLink href="/protected" icon={Crosshair} onClick={() => setIsOpen(false)}>
+                Focus
               </NavLink>
             </div>
             <div className="p-2">
-              <NavLink href="/protected/projects" icon={FolderGit2} onClick={() => setIsOpen(false)}>
-                Projects
+              <NavLink href="/protected/recap" icon={FileText} onClick={() => setIsOpen(false)}>
+                Recap
               </NavLink>
             </div>
             <div className="p-2">
-              <NavLink href="/protected/notes" icon={FileText} onClick={() => setIsOpen(false)}>
-                Notes
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/repositories" icon={GitBranch} onClick={() => setIsOpen(false)}>
-                Repos
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/audiences" icon={Users} onClick={() => setIsOpen(false)}>
-                Audiences
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/summaries" icon={Sparkles} onClick={() => setIsOpen(false)}>
-                Summaries
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/messages" icon={Send} onClick={() => setIsOpen(false)}>
-                Messages
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/funnel" icon={Target} onClick={() => setIsOpen(false)}>
-                Funnel
-              </NavLink>
-            </div>
-            <div className="p-2">
-              <NavLink href="/protected/billing" icon={CreditCard} onClick={() => setIsOpen(false)}>
-                Billing
+              <NavLink href="/protected/settings" icon={Settings} onClick={() => setIsOpen(false)}>
+                Settings
               </NavLink>
             </div>
           </nav>
