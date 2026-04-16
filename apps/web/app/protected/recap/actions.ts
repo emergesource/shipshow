@@ -18,6 +18,70 @@ export interface RecapResult {
   error?: string;
 }
 
+// ── GitHub live commit fetch ────────────────────────────────────────────────
+
+async function getGitHubToken(userId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("oauth_connections")
+    .select("access_token")
+    .eq("user_id", userId)
+    .eq("provider", "github")
+    .single();
+  return data?.access_token ?? null;
+}
+
+async function fetchRepoCommits(
+  token: string,
+  fullName: string,
+  since: string,
+  until: string
+): Promise<Array<{ message: string; committed_at: string }>> {
+  try {
+    const url = `https://api.github.com/repos/${fullName}/commits?since=${encodeURIComponent(since)}&until=${encodeURIComponent(until)}&per_page=100`;
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+      },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    return data.map((c: { commit: { message: string; author?: { date: string }; committer?: { date: string } } }) => ({
+      message: c.commit?.message ?? "",
+      committed_at: c.commit?.author?.date ?? c.commit?.committer?.date ?? "",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function getCommitsFromGitHub(
+  userId: string,
+  startISO: string,
+  endISO: string
+): Promise<Array<{ message: string; committed_at: string }>> {
+  const token = await getGitHubToken(userId);
+  if (!token) return [];
+
+  const supabase = await createClient();
+  const { data: repos } = await supabase
+    .from("funnel_repos")
+    .select("full_name")
+    .eq("user_id", userId)
+    .limit(10);
+
+  if (!repos || repos.length === 0) return [];
+
+  const results = await Promise.all(
+    repos
+      .filter((r) => r.full_name)
+      .map((r) => fetchRepoCommits(token, r.full_name!, startISO, endISO))
+  );
+  return results.flat();
+}
+
 // ── Evidence gathering ────────────────────────────────────────────────────────
 
 export async function getEvidenceCounts(
@@ -41,59 +105,48 @@ export async function getEvidenceCounts(
   const startISO = start.toISOString();
   const endISO = end.toISOString();
 
-  const [notesRes, commitsRes, issuesRes, todoistRes, todoistTasksRes] =
-    await Promise.all([
-      // Notes written in period (RLS scopes to user's projects)
-      supabase
-        .from("notes")
-        .select("id", { count: "exact", head: true })
-        .gte("created_at", startISO)
-        .lte("created_at", endISO),
+  const [notesRes, issuesRes, todoistRes, commits] = await Promise.all([
+    // Notes written in period (RLS scopes to user's projects)
+    supabase
+      .from("notes")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", startISO)
+      .lte("created_at", endISO),
 
-      // Commits in period (RLS scopes to user's repositories)
-      supabase
-        .from("commits")
-        .select("id", { count: "exact", head: true })
-        .gte("committed_at", startISO)
-        .lte("committed_at", endISO),
+    // Closed GitHub issues in period (RLS scopes to user's funnel_repos)
+    supabase
+      .from("funnel_issues")
+      .select("id", { count: "exact", head: true })
+      .eq("state", "closed")
+      .gte("updated_at", startISO)
+      .lte("updated_at", endISO),
 
-      // Closed GitHub issues in period (RLS scopes to user's funnel_repos)
-      supabase
-        .from("funnel_issues")
-        .select("id", { count: "exact", head: true })
-        .eq("state", "closed")
-        .gte("updated_at", startISO)
-        .lte("updated_at", endISO),
+    // Is Todoist connected?
+    supabase
+      .from("oauth_connections")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("provider", "todoist"),
 
-      // Is Todoist connected?
-      supabase
-        .from("oauth_connections")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("provider", "todoist"),
-
-      // Todoist active tasks (RLS scoped via funnel_repos → not applicable;
-      // Todoist tasks live externally — we count from compute-focus cache or skip.
-      // For now, active tasks from oauth_connections existence is enough for display.)
-      Promise.resolve({ count: 0 }),
-    ]);
+    // Live GitHub commits from funnel_repos
+    getCommitsFromGitHub(user.id, startISO, endISO),
+  ]);
 
   const todoistConnected = (todoistRes.count ?? 0) > 0;
 
-  // If Todoist is connected, count active tasks from the Todoist API result in
-  // compute-focus. For the evidence count display we'll show "connected" if linked.
   return {
     notes: notesRes.count ?? 0,
-    commits: commitsRes.count ?? 0,
+    commits: commits.length,
     closedIssues: issuesRes.count ?? 0,
     todoistConnected,
-    todoistTasks: todoistTasksRes.count ?? 0,
+    todoistTasks: 0,
   };
 }
 
 // For full evidence fetch (used by generateRecap below)
 async function gatherEvidence(
   period: RecapPeriod,
+  userId: string,
   session: { access_token: string }
 ) {
   const supabase = await createClient();
@@ -101,7 +154,7 @@ async function gatherEvidence(
   const startISO = start.toISOString();
   const endISO = end.toISOString();
 
-  const [notesRes, commitsRes, issuesRes] = await Promise.all([
+  const [notesRes, issuesRes, commits] = await Promise.all([
     supabase
       .from("notes")
       .select("content, created_at")
@@ -111,20 +164,14 @@ async function gatherEvidence(
       .limit(50),
 
     supabase
-      .from("commits")
-      .select("message, committed_at")
-      .gte("committed_at", startISO)
-      .lte("committed_at", endISO)
-      .order("committed_at", { ascending: true })
-      .limit(100),
-
-    supabase
       .from("funnel_issues")
       .select("title")
       .eq("state", "closed")
       .gte("updated_at", startISO)
       .lte("updated_at", endISO)
       .limit(50),
+
+    getCommitsFromGitHub(userId, startISO, endISO),
   ]);
 
   // Fetch active Todoist tasks (non-fatal)
@@ -154,7 +201,7 @@ async function gatherEvidence(
 
   return {
     notes: notesRes.data ?? [],
-    commits: commitsRes.data ?? [],
+    commits,
     closedIssues: issuesRes.data ?? [],
     todoistTasks,
   };
@@ -232,7 +279,7 @@ export async function generateRecap(
   }
 
   const { start, end, label } = getPeriodDates(period);
-  const evidence = await gatherEvidence(period, sessionData.session);
+  const evidence = await gatherEvidence(period, user.id, sessionData.session);
 
   // Call generate-recap edge function
   const response = await fetch(
