@@ -1,8 +1,11 @@
 // Shared constants and pure helpers — no server directive
 
-import type { RecapPeriod, RecapFormat } from "./actions";
-
-export type { RecapPeriod, RecapFormat };
+export type RecapPeriod = "today" | "this-week" | "this-month";
+export type RecapFormat =
+  | "client-update"
+  | "standup"
+  | "release-notes"
+  | "build-in-public";
 
 export const FORMAT_META: Record<
   RecapFormat,
