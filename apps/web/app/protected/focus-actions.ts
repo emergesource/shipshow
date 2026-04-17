@@ -45,3 +45,35 @@ export async function getFocusItems(): Promise<FocusItem[]> {
     return [];
   }
 }
+
+export async function syncFunnelRepos(): Promise<void> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) return;
+
+    const { data: repos } = await supabase
+      .from("funnel_repos")
+      .select("id");
+
+    if (!repos?.length) return;
+
+    await Promise.all(
+      repos.map((repo) =>
+        fetch(
+          `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/github-fetch-issues`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${data.session!.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ funnel_repo_id: repo.id }),
+          }
+        ).catch(() => null)
+      )
+    );
+  } catch {
+    // Non-fatal — refresh will still show existing data
+  }
+}

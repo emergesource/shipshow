@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QuickNoteForm } from "@/components/quick-note-form";
 import { getFocusItems, type FocusItem } from "./focus-actions";
+import { RefreshFocusButton } from "./refresh-focus-button";
 import Link from "next/link";
 import {
   Crosshair,
@@ -255,6 +256,7 @@ export default async function FocusPage() {
             })}
           </p>
         </div>
+        <RefreshFocusButton />
       </div>
 
       {/* Onboarding — no sources connected */}

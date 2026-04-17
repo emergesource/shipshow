@@ -80,8 +80,8 @@ serve(async (req) => {
 
     const githubToken = await getGitHubToken(supabase, user.id);
 
-    // Note: GitHub Issues API supports 'since' (ISO 8601) but not 'until'
-    let endpoint = `/repos/${funnelRepo.full_name}/issues?state=open&per_page=100`;
+    // Fetch all issues (open + closed) so state changes are reflected in our DB
+    let endpoint = `/repos/${funnelRepo.full_name}/issues?state=all&per_page=100`;
     if (since) endpoint += `&since=${since}`;
 
     const issues = await fetchFromGitHub(endpoint, githubToken);
