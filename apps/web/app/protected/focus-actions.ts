@@ -18,6 +18,8 @@ export interface FocusItem {
   ai_reasoning?: string | null;
   ai_impact_type?: string | null;
   ai_next_step?: string | null;
+  /** funnel_issues.id — present for GitHub source items only */
+  funnel_issue_id?: string | null;
 }
 
 export async function getFocusItems(): Promise<FocusItem[]> {

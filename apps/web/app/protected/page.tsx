@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { QuickNoteForm } from "@/components/quick-note-form";
 import { getFocusItems, type FocusItem } from "./focus-actions";
 import { RefreshFocusButton } from "./refresh-focus-button";
+import { HeroEnrichTrigger } from "./hero-enrich-trigger";
 import Link from "next/link";
 import {
   Crosshair,
@@ -350,6 +351,23 @@ export default async function FocusPage() {
                     <span className="text-sm font-semibold text-primary">AI Analysis</span>
                   </div>
                   <p className="text-muted-foreground leading-relaxed">{hero.ai_reasoning}</p>
+                </div>
+              </>
+            )}
+
+            {/* AI enrich trigger — GitHub issues without analysis */}
+            {hero.source === "github" && !hero.ai_reasoning && hero.funnel_issue_id && (
+              <>
+                <div className="border-t border-border/60" />
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-semibold text-primary">AI Analysis</span>
+                  </div>
+                  <HeroEnrichTrigger
+                    funnelIssueId={hero.funnel_issue_id}
+                    autoEnrich={true}
+                  />
                 </div>
               </>
             )}

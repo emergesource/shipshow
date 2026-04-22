@@ -29,6 +29,7 @@ export async function enrichIssueWithAI(funnelIssueId: string) {
     if (!response.ok) return { error: result.error || "Enrichment failed" };
 
     revalidatePath("/protected/funnel");
+    revalidatePath("/protected/funnel/focus");
     return { success: true, enrichment: result.enrichment };
   } catch (error) {
     console.error("Error enriching issue:", error);

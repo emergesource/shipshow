@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Target, ExternalLink, Sparkles, MessageSquare, ChevronLeft, Crosshair } from "lucide-react";
 import Link from "next/link";
+import { FocusEnrichTrigger } from "./focus-enrich-trigger";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ async function getTopFocusIssue() {
       score,
       updated_at_github,
       funnel_repos!inner ( id, name, full_name, owner ),
-      funnel_issue_ai!inner ( priority, impact_type, reasoning, suggested_next_step, generated_at )
+      funnel_issue_ai ( priority, impact_type, reasoning, suggested_next_step, generated_at )
     `)
     .order("score", { ascending: false })
     .limit(1)
@@ -127,14 +128,12 @@ export default async function FunnelFocusPage() {
       {!issue && (
         <Card className="p-12 text-center space-y-4">
           <Target className="h-10 w-10 text-muted-foreground mx-auto" />
-          <p className="font-mono font-medium">No AI-enriched issues yet</p>
+          <p className="font-mono font-medium">No issues in funnel yet</p>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-            Enrich at least one issue from the funnel inbox with AI to unlock
-            Focus mode.
+            Add repositories to your funnel to start tracking issues.
           </p>
           <Link href="/protected/funnel">
             <Button className="mt-2 gap-2">
-              <Sparkles className="h-4 w-4" />
               Go to Inbox
             </Button>
           </Link>
@@ -142,7 +141,7 @@ export default async function FunnelFocusPage() {
       )}
 
       {/* Focus card */}
-      {issue && ai && repo && (
+      {issue && repo && (
         <Card className="p-8 space-y-6 border-primary/30 shadow-md">
           {/* Issue title + repo */}
           <div className="space-y-2">
@@ -156,11 +155,13 @@ export default async function FunnelFocusPage() {
               <span className="text-sm text-muted-foreground w-24 shrink-0">Score</span>
               <ScorePill score={issue.score ?? 0} />
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground w-24 shrink-0">Priority</span>
-              <PriorityBar priority={ai.priority} />
-            </div>
-            {ai.impact_type && (
+            {ai && (
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-muted-foreground w-24 shrink-0">Priority</span>
+                <PriorityBar priority={ai.priority} />
+              </div>
+            )}
+            {ai?.impact_type && (
               <div className="flex items-center gap-3">
                 <span className="text-sm text-muted-foreground w-24 shrink-0">Impact</span>
                 <span className="text-sm font-medium capitalize">{ai.impact_type}</span>
@@ -180,22 +181,37 @@ export default async function FunnelFocusPage() {
           {/* Divider */}
           <div className="border-t border-border/60" />
 
-          {/* AI reasoning */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold text-primary">AI Analysis</span>
-            </div>
-            <p className="text-muted-foreground leading-relaxed">{ai.reasoning}</p>
-          </div>
+          {/* AI reasoning — or enrich trigger */}
+          {ai ? (
+            <>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold text-primary">AI Analysis</span>
+                </div>
+                <p className="text-muted-foreground leading-relaxed">{ai.reasoning}</p>
+              </div>
 
-          {/* Suggested next step */}
-          {ai.suggested_next_step && (
-            <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 space-y-1">
-              <p className="text-xs font-mono font-semibold text-primary uppercase tracking-wide">
-                Suggested next step
+              {/* Suggested next step */}
+              {ai.suggested_next_step && (
+                <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 space-y-1">
+                  <p className="text-xs font-mono font-semibold text-primary uppercase tracking-wide">
+                    Suggested next step
+                  </p>
+                  <p className="font-medium leading-snug">{ai.suggested_next_step}</p>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">AI Analysis</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Generating analysis to explain why this issue matters…
               </p>
-              <p className="font-medium leading-snug">{ai.suggested_next_step}</p>
+              <FocusEnrichTrigger funnelIssueId={issue.id} autoEnrich={true} />
             </div>
           )}
 
@@ -222,7 +238,7 @@ export default async function FunnelFocusPage() {
           </a>
 
           {/* Enriched at */}
-          {ai.generated_at && (
+          {ai?.generated_at && (
             <p className="text-center text-xs text-muted-foreground">
               AI analysis from{" "}
               {new Date(ai.generated_at).toLocaleDateString(undefined, {

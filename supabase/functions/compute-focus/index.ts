@@ -28,6 +28,8 @@ export interface FocusItem {
   ai_reasoning?: string | null;
   ai_impact_type?: string | null;
   ai_next_step?: string | null;
+  /** funnel_issues.id — present for GitHub source items only */
+  funnel_issue_id?: string | null;
 }
 
 // ============================================================================
@@ -215,6 +217,7 @@ serve(async (req) => {
           ai_reasoning: aiRow?.reasoning ?? null,
           ai_impact_type: aiRow?.impact_type ?? null,
           ai_next_step: aiRow?.suggested_next_step ?? null,
+          funnel_issue_id: issue.id,
         });
       }
     } catch (err) {
