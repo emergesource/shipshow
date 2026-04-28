@@ -12,7 +12,7 @@ create table profiles (
   summaries_used_this_period integer default 0,
   ai_enrichments_used_this_period integer default 0,
   period_start timestamptz default now(),
-  funnel_ltd_tier text default 'none',
+  ltd_tier text default 'none',
   created_at timestamptz default now()
 );
 
