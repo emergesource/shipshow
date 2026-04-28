@@ -1,20 +1,47 @@
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, Rocket, Zap, X } from "lucide-react";
+import { Check, X, Rocket, Zap, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
 
-export default function PricingPage() {
+async function getSpotCount(): Promise<number> {
+  try {
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+    const { count } = await supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("ltd_tier", "ship");
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+export default async function PricingPage() {
+  const spotsUsed = await getSpotCount();
+  const spotsLeft = Math.max(0, 100 - spotsUsed);
+  const soldOut = spotsLeft === 0;
+
   return (
     <main className="min-h-screen flex flex-col">
       <nav className="w-full border-b border-b-foreground/10">
         <div className="max-w-6xl mx-auto flex justify-between items-center p-4 px-6">
-          <Link href="/" className="font-mono font-semibold text-xl flex items-center gap-2">
+          <Link
+            href="/"
+            className="font-mono font-semibold text-xl flex items-center gap-2"
+          >
             <Rocket className="h-6 w-6" />
             <span>SHIPSHOW</span>
           </Link>
           <div className="flex items-center gap-6">
-            <Link href="/pricing" className="font-mono text-sm font-medium">
+            <Link
+              href="/pricing"
+              className="font-mono text-sm font-medium text-primary"
+            >
               Pricing
             </Link>
             <ThemeSwitcher />
@@ -24,275 +51,244 @@ export default function PricingPage() {
               </Button>
             </Link>
             <Link href="/auth/sign-up">
-              <Button size="sm">
-                Sign up
-              </Button>
+              <Button size="sm">Sign up free</Button>
             </Link>
           </div>
         </div>
       </nav>
 
       <div className="flex-1 px-6 py-16">
-        <div className="max-w-6xl mx-auto space-y-12">
+        <div className="max-w-5xl mx-auto space-y-16">
           {/* Header */}
           <div className="text-center space-y-4">
             <h1 className="font-mono text-4xl md:text-6xl font-bold">
-              Simple, honest pricing
+              Simple pricing
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Start free. Upgrade when you're ready to ship more.
+            <p className="text-xl text-muted-foreground max-w-xl mx-auto">
+              Start free. One lifetime upgrade. No recurring fees.
             </p>
           </div>
 
           {/* Pricing Cards */}
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* Free Tier */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* Free */}
             <Card className="p-8 flex flex-col border-2">
               <div className="space-y-6 flex-1">
-                <div className="space-y-3">
-                  <h3 className="font-mono text-2xl font-bold">Free</h3>
+                <div className="space-y-2">
+                  <h2 className="font-mono text-2xl font-bold">Free</h2>
                   <div className="flex items-baseline gap-2">
                     <span className="font-mono text-5xl font-bold">$0</span>
-                    <span className="text-muted-foreground">/month</span>
                   </div>
-                  <p className="text-muted-foreground">
-                    Perfect for trying out Shipshow
+                  <p className="text-muted-foreground text-sm">
+                    Try it out. No credit card.
                   </p>
                 </div>
 
-                <div className="space-y-4 pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">5 summaries per month</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">Unlimited projects</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">GitHub integration</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">Todoist integration</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">Multiple audiences</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                    <span className="text-sm">All output channels</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <X className="h-5 w-5 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-muted-foreground/60">Limited to 5 summaries</span>
-                  </div>
-                </div>
+                <ul className="space-y-3 pt-2">
+                  <li className="flex items-start gap-3 text-sm">
+                    <Check className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                    1 connected source (GitHub or Todoist)
+                  </li>
+                  <li className="flex items-start gap-3 text-sm">
+                    <Check className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                    Top 3 Focus items
+                  </li>
+                  <li className="flex items-start gap-3 text-sm">
+                    <Check className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                    3 Recaps / month
+                  </li>
+                  <li className="flex items-start gap-3 text-sm">
+                    <Check className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                    3 AI enrichments / month
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-muted-foreground/60">
+                    <X className="h-4 w-4 shrink-0 mt-0.5" />
+                    All 4 Recap formats
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-muted-foreground/60">
+                    <X className="h-4 w-4 shrink-0 mt-0.5" />
+                    Full Focus list (20 items)
+                  </li>
+                </ul>
               </div>
 
-              <Link href="/auth/sign-up" className="mt-8">
+              <Link href="/auth/sign-up" className="mt-8 block">
                 <Button variant="outline" size="lg" className="w-full">
-                  Start for free
+                  Start free
                 </Button>
               </Link>
             </Card>
 
-            {/* Individual Tier - Make it stand out */}
+            {/* Ship LTD */}
             <Card className="p-8 flex flex-col border-2 border-primary relative overflow-hidden shadow-lg">
-              {/* Popular badge */}
               <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-mono font-semibold px-4 py-1.5">
-                MOST POPULAR
+                {soldOut ? "SOLD OUT" : `${spotsLeft} LEFT`}
               </div>
 
               <div className="space-y-6 flex-1">
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-mono text-2xl font-bold">Individual</h3>
-                    <Zap className="h-6 w-6 text-primary" />
+                    <h2 className="font-mono text-2xl font-bold">Ship LTD</h2>
+                    <Zap className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-5xl font-bold">$12</span>
-                    <span className="text-muted-foreground">/month</span>
+                    <span className="font-mono text-5xl font-bold">$59</span>
+                    <span className="text-muted-foreground text-sm font-mono">
+                      one-time
+                    </span>
                   </div>
-                  <p className="text-muted-foreground">
-                    For developers who ship consistently
+                  <p className="text-muted-foreground text-sm">
+                    Pay once. All features, forever.{" "}
+                    {!soldOut && (
+                      <span className="text-primary font-medium">
+                        {spotsLeft} of 100 spots left.
+                      </span>
+                    )}
                   </p>
                 </div>
 
-                <div className="space-y-4 pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm font-medium">30 summaries per month</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm">Unlimited projects</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm">GitHub integration</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm">Todoist integration</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm">Multiple audiences</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm">All output channels</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm font-medium">6x more summaries</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span className="text-sm font-medium">Perfect for weekly updates</span>
-                  </div>
-                </div>
+                <ul className="space-y-3 pt-2">
+                  <li className="flex items-start gap-3 text-sm font-medium">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    GitHub + Todoist (both sources)
+                  </li>
+                  <li className="flex items-start gap-3 text-sm font-medium">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    Full Focus list — top 20 items
+                  </li>
+                  <li className="flex items-start gap-3 text-sm font-medium">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    50 Recaps / month
+                  </li>
+                  <li className="flex items-start gap-3 text-sm font-medium">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    50 AI enrichments / month
+                  </li>
+                  <li className="flex items-start gap-3 text-sm font-medium">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    All 4 Recap formats
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-muted-foreground">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" strokeWidth={2.5} />
+                    All features available at launch
+                  </li>
+                </ul>
               </div>
 
-              <Link href="/auth/sign-up" className="mt-8">
-                <Button size="lg" className="w-full gap-2">
-                  <Zap className="h-4 w-4" />
-                  Get started
+              {soldOut ? (
+                <Button disabled size="lg" className="w-full mt-8">
+                  Sold out
                 </Button>
-              </Link>
+              ) : (
+                <Link href="/auth/sign-up?next=/protected/settings" className="mt-8 block">
+                  <Button size="lg" className="w-full gap-2">
+                    <Zap className="h-4 w-4" />
+                    Get Ship LTD — $59
+                  </Button>
+                </Link>
+              )}
             </Card>
           </div>
 
-          {/* Feature Comparison */}
-          <div className="space-y-8 pt-12">
-            <h2 className="font-mono text-3xl font-bold text-center">
+          {/* Comparison table */}
+          <div className="max-w-3xl mx-auto space-y-6">
+            <h2 className="font-mono text-2xl font-bold text-center">
               Compare plans
             </h2>
 
-            <div className="max-w-4xl mx-auto">
-              <div className="grid grid-cols-3 gap-4 border-b pb-4 mb-4">
-                <div className="font-mono font-semibold">Feature</div>
-                <div className="font-mono font-semibold text-center">Free</div>
-                <div className="font-mono font-semibold text-center">Individual</div>
+            <div className="rounded-xl border overflow-hidden">
+              <div className="grid grid-cols-3 bg-muted/50 px-6 py-3 text-xs font-mono font-semibold uppercase tracking-widest text-muted-foreground">
+                <div>Feature</div>
+                <div className="text-center">Free</div>
+                <div className="text-center text-primary">Ship LTD</div>
               </div>
 
-              <div className="space-y-4">
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">Summaries per month</div>
-                  <div className="text-center font-mono">5</div>
-                  <div className="text-center font-mono font-semibold">30</div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">Projects</div>
+              {[
+                { label: "Connected sources", free: "1", ltd: "All" },
+                { label: "Focus list items", free: "3", ltd: "20" },
+                { label: "Recaps / month", free: "3", ltd: "50" },
+                { label: "AI enrichments / month", free: "3", ltd: "50" },
+                { label: "Recap formats", free: "All 4", ltd: "All 4" },
+                { label: "GitHub integration", free: true, ltd: true },
+                { label: "Todoist integration", free: false, ltd: true },
+                { label: "Price", free: "$0", ltd: "$59 once" },
+              ].map(({ label, free, ltd }) => (
+                <div
+                  key={label}
+                  className="grid grid-cols-3 px-6 py-3.5 border-t text-sm items-center"
+                >
+                  <div className="text-muted-foreground">{label}</div>
                   <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-muted-foreground" />
+                    {typeof free === "boolean" ? (
+                      free ? (
+                        <Check className="h-4 w-4 mx-auto text-muted-foreground" />
+                      ) : (
+                        <X className="h-4 w-4 mx-auto text-muted-foreground/40" />
+                      )
+                    ) : (
+                      <span className="font-mono">{free}</span>
+                    )}
                   </div>
                   <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-primary" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">GitHub integration</div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-muted-foreground" />
-                  </div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-primary" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">Todoist integration</div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-muted-foreground" />
-                  </div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-primary" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">Custom audiences</div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-muted-foreground" />
-                  </div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-primary" />
+                    {typeof ltd === "boolean" ? (
+                      ltd ? (
+                        <Check className="h-4 w-4 mx-auto text-primary" strokeWidth={2.5} />
+                      ) : (
+                        <X className="h-4 w-4 mx-auto text-muted-foreground/40" />
+                      )
+                    ) : (
+                      <span className="font-mono font-semibold">{ltd}</span>
+                    )}
                   </div>
                 </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3 border-b">
-                  <div className="text-sm">Output channels (Email, LinkedIn, Twitter)</div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-muted-foreground" />
-                  </div>
-                  <div className="text-center">
-                    <Check className="h-5 w-5 mx-auto text-primary" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 items-center py-3">
-                  <div className="text-sm">Best for</div>
-                  <div className="text-center text-xs text-muted-foreground">Trying it out</div>
-                  <div className="text-center text-xs font-medium">Regular shipping</div>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* FAQ Section */}
-          <div className="space-y-8 pt-12">
-            <h2 className="font-mono text-3xl font-bold text-center">
-              Common questions
+          {/* FAQ */}
+          <div className="max-w-3xl mx-auto space-y-4">
+            <h2 className="font-mono text-2xl font-bold text-center">
+              Questions
             </h2>
-
-            <div className="max-w-3xl mx-auto space-y-6">
-              <Card className="p-6">
-                <h3 className="font-mono font-semibold mb-2">Can I cancel anytime?</h3>
-                <p className="text-sm text-muted-foreground">
-                  Yes. Cancel anytime from your billing page. You'll keep access until your current period ends.
-                </p>
-              </Card>
-
-              <Card className="p-6">
-                <h3 className="font-mono font-semibold mb-2">What counts as a summary?</h3>
-                <p className="text-sm text-muted-foreground">
-                  Each time you generate a summary from your notes and commits, that counts as one summary. Your limit resets monthly (free) or on your billing cycle (paid).
-                </p>
-              </Card>
-
-              <Card className="p-6">
-                <h3 className="font-mono font-semibold mb-2">Can I upgrade from free?</h3>
-                <p className="text-sm text-muted-foreground">
-                  Absolutely. Upgrade anytime from your billing page. All your projects and data carry over.
-                </p>
-              </Card>
-
-              <Card className="p-6">
-                <h3 className="font-mono font-semibold mb-2">What if I need more than 30 summaries?</h3>
-                <p className="text-sm text-muted-foreground">
-                  30 summaries is enough for weekly updates across multiple projects. If you need more, reach out - we're building team plans.
-                </p>
-              </Card>
-            </div>
+            <Card className="p-6 space-y-1">
+              <p className="font-mono font-semibold text-sm">
+                What does &quot;lifetime&quot; mean?
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Pay once, use forever. Includes all features available at time
+                of purchase. Future premium features (like email recaps) may be
+                separate.
+              </p>
+            </Card>
+            <Card className="p-6 space-y-1">
+              <p className="font-mono font-semibold text-sm">
+                Why only 100 spots?
+              </p>
+              <p className="text-sm text-muted-foreground">
+                This is a launch offer. We&apos;re limiting spots to keep early
+                adopters close and ensure we can support everyone well.
+              </p>
+            </Card>
+            <Card className="p-6 space-y-1">
+              <p className="font-mono font-semibold text-sm">
+                What counts as a &quot;recap&quot;?
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Each time you generate a new recap (standup, client update, etc.)
+                counts as one. The counter resets monthly.
+              </p>
+            </Card>
           </div>
 
           {/* Final CTA */}
-          <div className="text-center space-y-6 py-12">
-            <h2 className="font-mono text-3xl md:text-4xl font-bold">
-              Ready to ship more?
+          <div className="text-center space-y-6 py-8">
+            <h2 className="font-mono text-3xl font-bold">
+              Know what to ship. Show what you shipped.
             </h2>
-            <p className="text-xl text-muted-foreground">
-              Start free, upgrade when you need more summaries.
-            </p>
             <Link href="/auth/sign-up">
-              <Button size="lg" className="text-lg px-10 h-14">
-                Start for free
+              <Button size="lg" className="text-lg px-10 h-14 gap-2">
+                Start free
+                <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
           </div>
@@ -300,8 +296,20 @@ export default function PricingPage() {
       </div>
 
       <footer className="w-full border-t py-8">
-        <div className="max-w-6xl mx-auto px-6 text-center text-sm text-muted-foreground">
-          <p className="font-mono">&copy; 2026 <a className="underline" href="https://emergesource.com" target="_blank" rel="noopener noreferrer">emergesource</a> • Showcase your work. Get noticed. Get paid.</p>
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <p className="font-mono font-semibold">SHIPSHOW</p>
+          <p>Know what to ship. Show what you shipped.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+            <Link
+              href="/auth/login"
+              className="hover:text-foreground transition-colors"
+            >
+              Log in
+            </Link>
+          </div>
         </div>
       </footer>
     </main>
