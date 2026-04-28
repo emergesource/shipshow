@@ -50,7 +50,7 @@ serve(async (req) => {
     });
 
     // Parse request body
-    const { priceId } = await req.json();
+    const { priceId, productType } = await req.json();
 
     if (!priceId) {
       return new Response(
@@ -60,6 +60,7 @@ serve(async (req) => {
     }
 
     const appUrl = Deno.env.get('APP_URL') || 'http://localhost:3000';
+    const isLtd = productType === 'ltd';
 
     // Create or retrieve customer
     let customerId = profile?.stripe_customer_id;
@@ -80,10 +81,17 @@ serve(async (req) => {
         .eq('id', user.id);
     }
 
+    const successUrl = isLtd
+      ? `${appUrl}/protected/settings?ltd=success`
+      : `${appUrl}/protected/billing?session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl = isLtd
+      ? `${appUrl}/protected/settings`
+      : `${appUrl}/protected/billing`;
+
     // Create Checkout Session
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      mode: 'subscription',
+      mode: isLtd ? 'payment' : 'subscription',
       payment_method_types: ['card'],
       line_items: [
         {
@@ -91,10 +99,11 @@ serve(async (req) => {
           quantity: 1,
         },
       ],
-      success_url: `${appUrl}/protected/billing?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/protected/billing`,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
       metadata: {
         supabase_user_id: user.id,
+        product_type: productType ?? 'subscription',
       },
     });
 

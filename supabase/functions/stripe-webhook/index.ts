@@ -49,8 +49,15 @@ serve(async (req) => {
           break;
         }
 
-        // For subscriptions, wait for subscription event
-        if (session.mode === 'subscription') {
+        // LTD one-time payment: grant ship tier immediately
+        if (session.mode === 'payment') {
+          await supabase
+            .from('profiles')
+            .update({ ltd_tier: 'ship' })
+            .eq('id', userId);
+          console.log('LTD tier granted for user:', userId);
+        } else {
+          // For subscriptions, wait for subscription event
           console.log('Subscription checkout completed, waiting for subscription.created event');
         }
 

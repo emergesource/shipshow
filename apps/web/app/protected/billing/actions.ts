@@ -16,6 +16,8 @@ export async function createCheckoutSession(formData: FormData) {
     return { error: "Price ID required" };
   }
 
+  const productType = formData.get("productType") as string | null;
+
   try {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -30,7 +32,7 @@ export async function createCheckoutSession(formData: FormData) {
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ priceId })
+        body: JSON.stringify({ priceId, productType })
       }
     );
 
