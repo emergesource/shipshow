@@ -33,7 +33,7 @@ async function getPageData() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [githubConn, todoistConn, profile] = await Promise.all([
+  const [githubConn, todoistConn, profile, ltdCount] = await Promise.all([
     supabase
       .from("oauth_connections")
       .select("id")
@@ -53,12 +53,17 @@ async function getPageData() {
       )
       .eq("id", user.id)
       .single(),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("ltd_tier", "ship"),
   ]);
 
   return {
     github: !!githubConn.data,
     todoist: !!todoistConn.data,
     profile: profile.data,
+    spotsUsed: ltdCount.count ?? 0,
   };
 }
 
@@ -70,6 +75,9 @@ export default async function SettingsPage() {
   const isLtd = profile?.ltd_tier === "ship";
   const isSubscribed = profile?.subscription_status === "active";
   const isPaid = isLtd || isSubscribed;
+
+  const spotsUsed = data?.spotsUsed ?? 0;
+  const spotsLeft = Math.max(0, 100 - spotsUsed);
 
   const recapUsed = profile?.summaries_used_this_period ?? 0;
   const enrichUsed = profile?.ai_enrichments_used_this_period ?? 0;
@@ -216,6 +224,9 @@ export default async function SettingsPage() {
                 <p className="text-sm text-muted-foreground">
                   50 recaps/month, full Focus list, AI enrichments. Pay once,
                   use forever.
+                </p>
+                <p className="text-xs font-mono text-primary/80 font-medium">
+                  {spotsLeft} of 100 spots left
                 </p>
               </div>
               <Sparkles className="h-6 w-6 text-primary shrink-0 mt-0.5" />
