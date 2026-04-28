@@ -369,7 +369,7 @@ export async function generateRecap(
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "summaries_used_this_period, period_start, funnel_ltd_tier, subscription_status, subscription_current_period_end"
+      "summaries_used_this_period, period_start, ltd_tier, subscription_status, subscription_current_period_end"
     )
     .eq("id", user.id)
     .single();
@@ -379,7 +379,7 @@ export async function generateRecap(
   }
 
   const isPaid =
-    profile.funnel_ltd_tier === "ship" ||
+    profile.ltd_tier === "ship" ||
     profile.subscription_status === "active";
   const limit = isPaid ? PAID_LIMIT : FREE_LIMIT;
 
@@ -475,7 +475,7 @@ export async function getRecapProfile() {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "summaries_used_this_period, period_start, funnel_ltd_tier, subscription_status"
+      "summaries_used_this_period, period_start, ltd_tier, subscription_status"
     )
     .eq("id", user.id)
     .single();

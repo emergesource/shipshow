@@ -6,6 +6,7 @@ import { QuickNoteForm } from "@/components/quick-note-form";
 import { getFocusItems, type FocusItem } from "./focus-actions";
 import { RefreshFocusButton } from "./refresh-focus-button";
 import { HeroEnrichTrigger } from "./hero-enrich-trigger";
+import { isPaid as checkPaid, getFocusLimit } from "@/lib/gates";
 import Link from "next/link";
 import {
   Crosshair,
@@ -33,7 +34,7 @@ async function getProfile() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("funnel_ltd_tier, subscription_status")
+    .select("ltd_tier, subscription_status")
     .single();
   return data;
 }
@@ -60,16 +61,6 @@ async function getConnectedSources() {
 }
 
 // ── Free/paid gate ────────────────────────────────────────────────────────────
-
-function isPaid(profile: {
-  funnel_ltd_tier?: string | null;
-  subscription_status?: string | null;
-} | null): boolean {
-  return (
-    profile?.funnel_ltd_tier === "ship" ||
-    profile?.subscription_status === "active"
-  );
-}
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -229,8 +220,8 @@ export default async function FocusPage() {
       getFocusItems(),
     ]);
 
-  const paid = isPaid(profile);
-  const FREE_LIMIT = 3;
+  const paid = checkPaid(profile);
+  const FREE_LIMIT = getFocusLimit(profile);
 
   const visibleItems = paid ? items : items.slice(0, FREE_LIMIT);
   const lockedItems = paid ? [] : items.slice(FREE_LIMIT, FREE_LIMIT + 3);

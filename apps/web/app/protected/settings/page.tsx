@@ -49,7 +49,7 @@ async function getPageData() {
     supabase
       .from("profiles")
       .select(
-        "subscription_status, subscription_plan, subscription_current_period_end, summaries_used_this_period, funnel_ltd_tier, ai_enrichments_used_this_period"
+        "subscription_status, subscription_plan, subscription_current_period_end, summaries_used_this_period, ltd_tier, ai_enrichments_used_this_period"
       )
       .eq("id", user.id)
       .single(),
@@ -67,7 +67,7 @@ export default async function SettingsPage() {
   const data = await getPageData();
 
   const profile = data?.profile;
-  const isLtd = profile?.funnel_ltd_tier === "ship";
+  const isLtd = profile?.ltd_tier === "ship";
   const isSubscribed = profile?.subscription_status === "active";
   const isPaid = isLtd || isSubscribed;
 
@@ -226,6 +226,7 @@ export default async function SettingsPage() {
                 name="priceId"
                 value={process.env.NEXT_PUBLIC_STRIPE_SHIP_LTD_PRICE_ID ?? process.env.NEXT_PUBLIC_STRIPE_INDIVIDUAL_PRICE_ID}
               />
+              <input type="hidden" name="productType" value="ltd" />
               <Button className="gap-2 w-full sm:w-auto">
                 <Zap className="h-4 w-4" />
                 Get Ship LTD — $59

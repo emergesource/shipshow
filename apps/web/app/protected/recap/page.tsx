@@ -45,7 +45,7 @@ export default async function RecapPage({
   ]);
 
   const isPaid =
-    profile?.funnel_ltd_tier === "ship" ||
+    profile?.ltd_tier === "ship" ||
     profile?.subscription_status === "active";
 
   const usageCount = profile?.summaries_used_this_period ?? 0;
