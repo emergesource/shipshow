@@ -335,8 +335,9 @@ grant select on table prompt_templates to authenticated;
 -- ============================================================================
 create table summaries (
   id uuid primary key default gen_random_uuid(),
-  project_id uuid not null references projects(id) on delete cascade,
-  audience_id uuid not null references audiences(id) on delete cascade,
+  project_id uuid references projects(id) on delete cascade,
+  audience_id uuid references audiences(id) on delete cascade,
+  format text,
   text text not null,
   period_start timestamptz,
   period_end timestamptz,

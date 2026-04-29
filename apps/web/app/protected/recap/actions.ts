@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { isPaid } from "@/lib/gates";
 import { getPeriodDates, type RecapPeriod, type RecapFormat } from "./constants";
 export type { RecapPeriod, RecapFormat } from "./constants";
 
@@ -378,10 +379,7 @@ export async function generateRecap(
     return { text: "", format, error: "Unable to load profile" };
   }
 
-  const isPaid =
-    profile.ltd_tier === "ship" ||
-    profile.subscription_status === "active";
-  const limit = isPaid ? PAID_LIMIT : FREE_LIMIT;
+  const limit = isPaid(profile) ? PAID_LIMIT : FREE_LIMIT;
 
   // Reset counter if needed
   const now = new Date();
