@@ -9,13 +9,9 @@ import { HeroEnrichTrigger } from "./hero-enrich-trigger";
 import { isPaid as checkPaid, getFocusLimit } from "@/lib/gates";
 import Link from "next/link";
 import {
-  Crosshair,
   ExternalLink,
   Calendar,
   Lock,
-  GitBranch,
-  CheckCircle2,
-  Settings,
   Sparkles,
 } from "lucide-react";
 
@@ -73,26 +69,19 @@ function SourceBadge({
 }) {
   if (source === "todoist") {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-orange-500/15 text-orange-600 border border-orange-500/20">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-bold border border-[#1A1A1A]/20 text-[#1A1A1A]/50">
         Todoist
         {contextName && (
-          <>
-            <span className="opacity-40">·</span>
-            <span className="opacity-70">{contextName}</span>
-          </>
+          <><span className="opacity-40">·</span><span className="opacity-70">{contextName}</span></>
         )}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground border border-border">
-      <GitBranch className="h-3 w-3" />
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono font-bold border border-[#1A1A1A]/20 text-[#1A1A1A]/50">
       GitHub
       {contextName && (
-        <>
-          <span className="opacity-40">·</span>
-          <span>{contextName}</span>
-        </>
+        <><span className="opacity-40">·</span><span>{contextName}</span></>
       )}
     </span>
   );
@@ -181,29 +170,26 @@ function DueChip({
 
 function UpNextRow({ item }: { item: FocusItem }) {
   return (
-    <Card className="px-4 py-3 hover:border-primary/40 transition-colors">
-      <div className="flex items-center gap-3">
-        <ScoreDot score={item.score} />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums w-8 shrink-0">
-          {item.score.toFixed(1)}
-        </span>
-        <SourceBadge source={item.source} contextName={item.context_name} />
-        <span className="flex-1 min-w-0 text-sm leading-snug truncate">
-          {item.title}
-        </span>
-        {item.due_date && (
-          <DueChip dueDate={item.due_date} isOverdue={item.is_overdue} />
-        )}
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ExternalLink className="h-4 w-4" />
-        </a>
-      </div>
-    </Card>
+    <div className="flex items-center gap-3 py-3 border-b border-[#1A1A1A]/10 last:border-0">
+      <span className="font-mono text-sm font-black text-[#C0392B] tabular-nums w-10 shrink-0">
+        {item.score.toFixed(1)}
+      </span>
+      <SourceBadge source={item.source} contextName={item.context_name} />
+      <span className="flex-1 min-w-0 text-sm leading-snug truncate text-[#1A1A1A]">
+        {item.title}
+      </span>
+      {item.due_date && (
+        <DueChip dueDate={item.due_date} isOverdue={item.is_overdue} />
+      )}
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="shrink-0 text-[#1A1A1A]/25 hover:text-[#C0392B] transition-colors"
+      >
+        <ExternalLink className="h-4 w-4" />
+      </a>
+    </div>
   );
 }
 
@@ -234,13 +220,12 @@ export default async function FocusPage() {
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-0.5">
-          <h1 className="font-mono text-4xl font-bold flex items-center gap-3">
-            <Crosshair className="h-8 w-8 text-primary" />
-            Focus
+      <div className="flex items-center justify-between border-b-2 border-[#1A1A1A] pb-5">
+        <div>
+          <h1 className="text-5xl font-black text-[#1A1A1A] tracking-tight leading-none">
+            FOCUS
           </h1>
-          <p className="text-muted-foreground text-lg">
+          <p className="font-mono text-xs text-[#1A1A1A]/30 mt-2">
             {new Date().toLocaleDateString(undefined, {
               weekday: "long",
               month: "long",
@@ -253,49 +238,45 @@ export default async function FocusPage() {
 
       {/* Onboarding — no sources connected */}
       {noSources && (
-        <Card className="p-10 text-center space-y-4 border-dashed">
-          <Crosshair className="h-10 w-10 text-muted-foreground mx-auto" />
-          <div className="space-y-1">
-            <p className="font-mono font-semibold text-lg">Nothing to focus on yet</p>
-            <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-              Connect Todoist or GitHub to see your prioritised task list here.
-            </p>
-          </div>
-          <Link href="/protected/integrations">
-            <Button className="gap-2 mt-2">
-              <Settings className="h-4 w-4" />
-              Connect integrations
-            </Button>
+        <div className="border-2 border-[#1A1A1A]/20 border-dashed p-10 text-center space-y-4">
+          <p className="font-mono font-black text-lg text-[#1A1A1A]">Nothing to focus on yet</p>
+          <p className="text-sm text-[#1A1A1A]/50 max-w-sm mx-auto">
+            Connect Todoist or GitHub to see your prioritised task list here.
+          </p>
+          <Link
+            href="/protected/settings"
+            className="inline-flex items-center gap-2 bg-[#1A1A1A] text-[#F4EEE0] font-black text-sm px-6 py-2.5 hover:bg-[#C0392B] transition-colors mt-2"
+          >
+            Connect integrations →
           </Link>
-        </Card>
+        </div>
       )}
 
       {/* Sources connected but no items */}
       {!noSources && items.length === 0 && (
-        <Card className="p-10 text-center space-y-3 border-dashed">
-          <CheckCircle2 className="h-10 w-10 text-muted-foreground mx-auto" />
-          <p className="font-mono font-semibold">All clear — no open items</p>
-          <p className="text-sm text-muted-foreground">
+        <div className="border-2 border-[#1A1A1A]/20 border-dashed p-10 text-center space-y-3">
+          <p className="font-mono font-black text-[#1A1A1A]">All clear — no open items</p>
+          <p className="text-sm text-[#1A1A1A]/50">
             Sync your GitHub repos or add tasks to Todoist to see them here.
           </p>
           {hasGitHub && (
-            <Link href="/protected/funnel/repos">
-              <Button variant="outline" size="sm" className="gap-1.5 mt-2">
-                <GitBranch className="h-3.5 w-3.5" />
-                Sync issues
-              </Button>
+            <Link
+              href="/protected/funnel/repos"
+              className="inline-flex items-center gap-2 border-2 border-[#1A1A1A] text-[#1A1A1A] font-black text-sm px-5 py-2 hover:border-[#C0392B] hover:text-[#C0392B] transition-colors mt-2"
+            >
+              Sync issues →
             </Link>
           )}
-        </Card>
+        </div>
       )}
 
-      {/* Hero card — #1 priority */}
+      {/* Hero block — #1 priority */}
       {hero && (
-        <div className="space-y-2">
-          <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+        <div className="space-y-3">
+          <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
             Your #1 priority
           </p>
-          <Card className="p-8 border-2 border-primary/25 shadow-md space-y-6">
+          <div className="border-l-4 border-[#C0392B] pl-6 space-y-5">
             {/* Title + source */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
@@ -303,108 +284,95 @@ export default async function FocusPage() {
                 {hero.due_date && (
                   <DueChip dueDate={hero.due_date} isOverdue={hero.is_overdue} />
                 )}
+                {hero.labels.slice(0, 3).map((label) => (
+                  <span
+                    key={label}
+                    className="px-2 py-0.5 text-xs border border-[#1A1A1A]/20 text-[#1A1A1A]/40 font-mono"
+                  >
+                    {label}
+                  </span>
+                ))}
               </div>
               {hero.context_name && (
-                <p className="text-xs font-mono text-muted-foreground">
-                  {hero.context_name}
-                </p>
+                <p className="font-mono text-xs text-[#1A1A1A]/30">{hero.context_name}</p>
               )}
-              <h2 className="text-2xl font-semibold leading-snug">{hero.title}</h2>
+              <h2 className="text-2xl font-black text-[#1A1A1A] leading-snug">{hero.title}</h2>
             </div>
 
             {/* Score + AI metadata */}
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground w-24 shrink-0">Score</span>
-                <ScorePill score={hero.score} />
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-xs text-[#1A1A1A]/30 w-20 shrink-0">Score</span>
+                <span className="text-5xl font-black font-mono text-[#C0392B] leading-none">{hero.score.toFixed(1)}</span>
               </div>
               {hero.ai_priority != null && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-muted-foreground w-24 shrink-0">Priority</span>
+                  <span className="font-mono text-xs text-[#1A1A1A]/30 w-20 shrink-0">Priority</span>
                   <PriorityBar priority={hero.ai_priority} />
                 </div>
               )}
               {hero.ai_impact_type && (
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-muted-foreground w-24 shrink-0">Impact</span>
-                  <span className="text-sm font-medium capitalize">{hero.ai_impact_type}</span>
+                  <span className="font-mono text-xs text-[#1A1A1A]/30 w-20 shrink-0">Impact</span>
+                  <span className="text-sm font-bold capitalize text-[#1A1A1A]">{hero.ai_impact_type}</span>
                 </div>
               )}
             </div>
 
             {/* AI reasoning */}
             {hero.ai_reasoning && (
-              <>
-                <div className="border-t border-border/60" />
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold text-primary">AI Analysis</span>
-                  </div>
-                  <p className="text-muted-foreground leading-relaxed">{hero.ai_reasoning}</p>
+              <div>
+                <div className="bg-[#C0392B] px-4 py-2 inline-flex items-center gap-2 mb-3">
+                  <Sparkles className="h-3.5 w-3.5 text-white" />
+                  <span className="text-xs font-mono font-black text-white uppercase tracking-widest">AI Analysis</span>
                 </div>
-              </>
+                <p className="text-sm text-[#1A1A1A]/60 leading-relaxed">{hero.ai_reasoning}</p>
+              </div>
             )}
 
-            {/* AI enrich trigger — GitHub issues without analysis */}
+            {/* AI enrich trigger */}
             {hero.source === "github" && !hero.ai_reasoning && hero.funnel_issue_id && (
-              <>
-                <div className="border-t border-border/60" />
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-semibold text-primary">AI Analysis</span>
-                  </div>
-                  <HeroEnrichTrigger
-                    funnelIssueId={hero.funnel_issue_id}
-                    autoEnrich={true}
-                  />
+              <div>
+                <div className="bg-[#C0392B] px-4 py-2 inline-flex items-center gap-2 mb-3">
+                  <Sparkles className="h-3.5 w-3.5 text-white" />
+                  <span className="text-xs font-mono font-black text-white uppercase tracking-widest">AI Analysis</span>
                 </div>
-              </>
+                <HeroEnrichTrigger
+                  funnelIssueId={hero.funnel_issue_id}
+                  autoEnrich={true}
+                />
+              </div>
             )}
 
             {/* Suggested next step */}
             {hero.ai_next_step && (
-              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 space-y-1">
-                <p className="text-xs font-mono font-semibold text-primary uppercase tracking-wide">
+              <div className="border-l-2 border-[#C0392B]/40 pl-4 space-y-1">
+                <p className="font-mono text-[10px] font-black text-[#C0392B] uppercase tracking-widest">
                   Suggested next step
                 </p>
-                <p className="font-medium leading-snug">{hero.ai_next_step}</p>
-              </div>
-            )}
-
-            {/* Labels */}
-            {hero.labels.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {hero.labels.slice(0, 4).map((label) => (
-                  <span
-                    key={label}
-                    className="px-1.5 py-0.5 rounded text-xs bg-accent text-muted-foreground border border-border"
-                  >
-                    {label}
-                  </span>
-                ))}
+                <p className="text-sm font-medium text-[#1A1A1A] leading-snug">{hero.ai_next_step}</p>
               </div>
             )}
 
             {/* CTA */}
+            <div className="pt-2">
             <a href={hero.url} target="_blank" rel="noopener noreferrer">
-              <Button className="gap-2 w-full sm:w-auto" size="lg">
-                Open task
-                <ExternalLink className="h-4 w-4" />
-              </Button>
+              <span className="inline-flex items-center gap-2 bg-[#1A1A1A] text-[#F4EEE0] font-black text-sm px-6 py-3 hover:bg-[#C0392B] transition-colors">
+                Open task <ExternalLink className="h-4 w-4" />
+              </span>
             </a>
-          </Card>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Up next list */}
       {(upNext.length > 0 || lockedItems.length > 0) && (
         <div className="space-y-2">
-          <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+          <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
             Up next
           </p>
-          <div className="space-y-2">
+          <div className="border-t-2 border-[#1A1A1A]/10">
             {upNext.map((item) => (
               <UpNextRow key={`${item.source}-${item.source_id}`} item={item} />
             ))}
@@ -412,7 +380,7 @@ export default async function FocusPage() {
             {/* Locked items for free users */}
             {lockedItems.length > 0 && (
               <div className="relative">
-                <div className="space-y-2 select-none pointer-events-none">
+                <div className="select-none pointer-events-none">
                   {lockedItems.map((item) => (
                     <UpNextRow
                       key={`${item.source}-${item.source_id}`}
@@ -420,16 +388,16 @@ export default async function FocusPage() {
                     />
                   ))}
                 </div>
-                <div className="absolute inset-0 backdrop-blur-sm bg-background/70 rounded-lg flex flex-col items-center justify-center gap-3">
-                  <Lock className="h-5 w-5 text-muted-foreground" />
-                  <p className="text-sm font-medium">
+                <div className="absolute inset-0 backdrop-blur-sm bg-[#F4EEE0]/70 flex flex-col items-center justify-center gap-3">
+                  <Lock className="h-5 w-5 text-[#1A1A1A]/30" />
+                  <p className="text-sm font-black text-[#1A1A1A]">
                     {items.length - FREE_LIMIT} more items
                   </p>
-                  <Link href="/protected/billing">
-                    <Button size="sm" className="gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Unlock all
-                    </Button>
+                  <Link
+                    href="/protected/settings"
+                    className="bg-[#1A1A1A] text-[#F4EEE0] font-black text-xs px-4 py-2 hover:bg-[#C0392B] transition-colors"
+                  >
+                    Unlock all →
                   </Link>
                 </div>
               </div>
@@ -439,8 +407,8 @@ export default async function FocusPage() {
       )}
 
       {/* Quick note */}
-      <div className="space-y-2 border-t border-border/60 pt-6">
-        <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+      <div className="space-y-3 border-t-2 border-[#1A1A1A]/10 pt-6">
+        <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
           Log what you worked on
         </p>
         <QuickNoteForm projects={allProjects} />

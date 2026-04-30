@@ -13,17 +13,17 @@ export async function AuthButton() {
 
   return user ? (
     <div className="flex items-center gap-4">
-      Hey, {user.email}!
+      <span className="font-mono text-xs text-[#1A1A1A]/30 hidden sm:block truncate max-w-[160px]">{user.email}</span>
       <LogoutButton />
     </div>
   ) : (
-    <div className="flex gap-2">
-      <Button asChild size="sm" variant={"outline"}>
-        <Link href="/auth/login">Sign in</Link>
-      </Button>
-      <Button asChild size="sm" variant={"default"}>
-        <Link href="/auth/sign-up">Sign up</Link>
-      </Button>
+    <div className="flex gap-3">
+      <Link href="/auth/login" className="font-mono text-sm font-bold text-[#1A1A1A]/50 hover:text-[#C0392B] transition-colors">
+        Log in
+      </Link>
+      <Link href="/auth/sign-up" className="font-mono text-sm font-black bg-[#1A1A1A] text-[#F4EEE0] px-4 py-1.5 hover:bg-[#C0392B] transition-colors">
+        Sign up
+      </Link>
     </div>
   );
 }

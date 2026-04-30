@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { FileText, GitCommit, StickyNote, CheckSquare, ListTodo, GitBranch } from "lucide-react";
+import { GitCommit, StickyNote, CheckSquare, ListTodo, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { RecapController } from "./recap-controller";
 import { getEvidenceCounts, getRecapProfile, getProjects } from "./actions";
@@ -59,27 +59,26 @@ export default async function RecapPage({
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="space-y-0.5">
-        <h1 className="font-mono text-4xl font-bold flex items-center gap-3">
-          <FileText className="h-8 w-8 text-primary" />
-          Recap
+      <div className="border-b-2 border-[#1A1A1A] pb-5">
+        <h1 className="text-5xl font-black text-[#1A1A1A] tracking-tight leading-none">
+          RECAP
         </h1>
-        <p className="text-muted-foreground text-lg">
+        <p className="font-mono text-xs text-[#1A1A1A]/30 mt-2">
           Turn your work into a shareable update.
         </p>
       </div>
 
       {/* Period picker */}
-      <div className="flex gap-1 p-1 rounded-lg bg-muted w-fit">
+      <div className="flex border-2 border-[#1A1A1A] w-fit">
         {PERIODS.map(({ value, label }) => (
           <Link
             key={value}
             href={projectId ? `?period=${value}&project=${projectId}` : `?period=${value}`}
             className={cn(
-              "px-4 py-1.5 rounded-md text-sm font-medium transition-colors",
+              "px-5 py-2 text-sm font-black font-mono transition-colors border-r-2 last:border-r-0 border-[#1A1A1A]",
               period === value
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-[#1A1A1A] text-[#F4EEE0]"
+                : "text-[#1A1A1A]/40 hover:text-[#1A1A1A] hover:bg-[#1A1A1A]/5"
             )}
           >
             {label}
@@ -87,16 +86,16 @@ export default async function RecapPage({
         ))}
       </div>
 
-      {/* Project filter pills — only shown when user has projects */}
+      {/* Project filter pills */}
       {projects.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <Link
             href={`?period=${period}`}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
+              "px-3 py-1 text-xs font-mono font-black border-2 transition-colors",
               !projectId
-                ? "bg-foreground text-background border-foreground"
-                : "bg-muted text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground"
+                ? "bg-[#C0392B] text-white border-[#C0392B]"
+                : "border-[#1A1A1A]/20 text-[#1A1A1A]/50 hover:border-[#1A1A1A] hover:text-[#1A1A1A]"
             )}
           >
             All projects
@@ -106,10 +105,10 @@ export default async function RecapPage({
               key={p.id}
               href={`?period=${period}&project=${p.id}`}
               className={cn(
-                "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
+                "px-3 py-1 text-xs font-mono font-black border-2 transition-colors",
                 projectId === p.id
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-muted text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground"
+                  ? "bg-[#C0392B] text-white border-[#C0392B]"
+                  : "border-[#1A1A1A]/20 text-[#1A1A1A]/50 hover:border-[#1A1A1A] hover:text-[#1A1A1A]"
               )}
             >
               {p.name}
@@ -119,45 +118,28 @@ export default async function RecapPage({
       )}
 
       {/* Evidence counts */}
-      <div className="space-y-2">
-        <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+      <div className="space-y-3">
+        <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
           Evidence — {periodLabel}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <EvidencePill
-            icon={StickyNote}
-            count={evidence.notes}
-            label="note"
-          />
-          <EvidencePill
-            icon={GitCommit}
-            count={evidence.commits}
-            label="commit"
-          />
-          <EvidencePill
-            icon={CheckSquare}
-            count={evidence.closedIssues}
-            label="closed issue"
-          />
+        <div className="flex flex-wrap gap-2">
+          <EvidencePill icon={StickyNote} count={evidence.notes} label="note" />
+          <EvidencePill icon={GitCommit} count={evidence.commits} label="commit" />
+          <EvidencePill icon={CheckSquare} count={evidence.closedIssues} label="closed issue" />
           {evidence.todoistConnected && (
-            <EvidencePill
-              icon={ListTodo}
-              count={null}
-              label="Todoist connected"
-            />
+            <EvidencePill icon={ListTodo} count={null} label="Todoist connected" />
           )}
         </div>
         {totalEvidence === 0 && !evidence.todoistConnected && (
-          <p className="text-sm text-muted-foreground pt-1">
-            No recorded activity for this period. You can still generate a recap
-            — it will be brief.
+          <p className="text-sm text-[#1A1A1A]/40 pt-1">
+            No recorded activity for this period. You can still generate a recap — it will be brief.
           </p>
         )}
         {projectId && evidence.commits === 0 && evidence.closedIssues === 0 && (
-          <p className="text-sm text-muted-foreground pt-1 flex items-center gap-1.5">
+          <p className="text-sm text-[#1A1A1A]/40 pt-1 flex items-center gap-1.5">
             <GitBranch className="h-3.5 w-3.5 shrink-0" />
             No repos assigned to this project.{" "}
-            <Link href="/protected/funnel/repos" className="text-primary hover:underline">
+            <Link href="/protected/funnel/repos" className="text-[#C0392B] hover:underline font-bold">
               Assign repos
             </Link>{" "}
             to scope GitHub data.
@@ -166,11 +148,11 @@ export default async function RecapPage({
       </div>
 
       {/* Divider */}
-      <div className="border-t border-border/60" />
+      <div className="border-t-2 border-[#1A1A1A]/10" />
 
       {/* Format buttons + result */}
-      <div className="space-y-2">
-        <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+      <div className="space-y-3">
+        <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
           Choose a format
         </p>
         <RecapController
@@ -199,16 +181,15 @@ function EvidencePill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
+        "inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold border-2",
         hasActivity
-          ? "bg-primary/8 text-foreground border-primary/20"
-          : "bg-muted text-muted-foreground border-border opacity-60"
+          ? "border-[#1A1A1A]/20 text-[#1A1A1A]"
+          : "border-[#1A1A1A]/10 text-[#1A1A1A]/25"
       )}
     >
-      <Icon className="h-3.5 w-3.5" />
       {count !== null ? (
         <>
-          <span className="font-mono font-bold">{count}</span>{" "}
+          <span className={hasActivity ? "text-[#C0392B]" : ""}>{count}</span>{" "}
           {count === 1 ? label : `${label}s`}
         </>
       ) : (

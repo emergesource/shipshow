@@ -13,5 +13,12 @@ export function LogoutButton() {
     router.push("/auth/login");
   };
 
-  return <Button onClick={logout}>Logout</Button>;
+  return (
+    <button
+      onClick={logout}
+      className="font-mono text-sm font-black text-[#1A1A1A]/40 hover:text-[#C0392B] transition-colors"
+    >
+      Log out
+    </button>
+  );
 }

@@ -1,16 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
-  Settings,
   GitBranch,
   ListTodo,
   CheckCircle2,
   CreditCard,
   Zap,
-  Sparkles,
 } from "lucide-react";
 import {
   createCheckoutSession,
@@ -87,149 +83,140 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-10 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="space-y-0.5">
-        <h1 className="font-mono text-4xl font-bold flex items-center gap-3">
-          <Settings className="h-8 w-8 text-primary" />
-          Settings
+      <div className="border-b-2 border-[#1A1A1A] pb-5">
+        <h1 className="text-5xl font-black text-[#1A1A1A] tracking-tight leading-none">
+          SETTINGS
         </h1>
       </div>
 
       {/* ── Integrations ─────────────────────────────────────────────────── */}
       <section className="space-y-4">
-        <h2 className="font-mono text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+        <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
           Integrations
-        </h2>
+        </p>
 
         <div className="grid sm:grid-cols-2 gap-4">
           {/* GitHub */}
-          <Card className="p-5 space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="p-2.5 bg-primary/10 rounded-lg">
-                <GitBranch className="h-5 w-5 text-primary" />
+          <div className="border-2 border-[#1A1A1A]">
+            <div className="bg-[#1A1A1A] px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4 text-[#F4EEE0]" />
+                <span className="font-mono text-xs font-black text-[#F4EEE0] uppercase tracking-widest">GitHub</span>
               </div>
               {data?.github && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-black text-[#F4EEE0]/40 uppercase tracking-widest">
+                  <CheckCircle2 className="h-3 w-3" />
                   Connected
                 </span>
               )}
             </div>
-            <div className="space-y-1">
-              <p className="font-mono font-semibold">GitHub</p>
-              <p className="text-sm text-muted-foreground leading-snug">
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-[#1A1A1A]/50 leading-snug">
                 Sync issues and commits into your Focus list and Recaps.
               </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Link href="/protected/repositories/connect">
-                <Button
-                  variant={data?.github ? "outline" : "default"}
-                  size="sm"
-                  className="w-full"
+              <div className="flex flex-col gap-2">
+                <Link
+                  href="/protected/repositories/connect"
+                  className="inline-flex items-center justify-center border-2 border-[#1A1A1A] font-black text-sm text-[#1A1A1A] px-4 py-2 hover:bg-[#1A1A1A] hover:text-[#F4EEE0] transition-colors"
                 >
                   {data?.github ? "Manage repositories" : "Connect GitHub"}
-                </Button>
-              </Link>
-              {data?.github && (
-                <Link href="/protected/funnel/repos">
-                  <Button variant="ghost" size="sm" className="w-full text-xs">
-                    Sync issues
-                  </Button>
                 </Link>
-              )}
+                {data?.github && (
+                  <Link
+                    href="/protected/funnel/repos"
+                    className="inline-flex items-center justify-center text-xs font-mono font-bold text-[#1A1A1A]/40 hover:text-[#C0392B] transition-colors py-1"
+                  >
+                    Sync issues
+                  </Link>
+                )}
+              </div>
             </div>
-          </Card>
+          </div>
 
           {/* Todoist */}
-          <Card className="p-5 space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="p-2.5 bg-orange-500/10 rounded-lg">
-                <ListTodo className="h-5 w-5 text-orange-500" />
+          <div className="border-2 border-[#1A1A1A]">
+            <div className="bg-[#1A1A1A] px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ListTodo className="h-4 w-4 text-[#F4EEE0]" />
+                <span className="font-mono text-xs font-black text-[#F4EEE0] uppercase tracking-widest">Todoist</span>
               </div>
               {data?.todoist && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-black text-[#F4EEE0]/40 uppercase tracking-widest">
+                  <CheckCircle2 className="h-3 w-3" />
                   Connected
                 </span>
               )}
             </div>
-            <div className="space-y-1">
-              <p className="font-mono font-semibold">Todoist</p>
-              <p className="text-sm text-muted-foreground leading-snug">
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-[#1A1A1A]/50 leading-snug">
                 Pull priority tasks into your Focus list and Recaps.
               </p>
-            </div>
-            <Link href="/protected/integrations/todoist/connect">
-              <Button
-                variant={data?.todoist ? "outline" : "default"}
-                size="sm"
-                className="w-full"
+              <Link
+                href="/protected/integrations/todoist/connect"
+                className="inline-flex items-center justify-center border-2 border-[#1A1A1A] font-black text-sm text-[#1A1A1A] px-4 py-2 hover:bg-[#1A1A1A] hover:text-[#F4EEE0] transition-colors"
               >
                 {data?.todoist ? "Reconnect Todoist" : "Connect Todoist"}
-              </Button>
-            </Link>
-          </Card>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── Billing ───────────────────────────────────────────────────────── */}
+      {/* ── Plan & Usage ─────────────────────────────────────────────────── */}
       <section className="space-y-4">
-        <h2 className="font-mono text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+        <p className="font-mono text-[10px] font-black text-[#1A1A1A]/30 uppercase tracking-widest">
           Plan &amp; Usage
-        </h2>
+        </p>
 
-        <Card className="p-6 space-y-6">
-          {/* Plan badge */}
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <p className="font-mono font-semibold text-lg">
-                {isLtd ? "Ship LTD" : isSubscribed ? "Individual" : "Free"}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {isPaid
-                  ? "50 recaps · 50 AI enrichments per month"
-                  : "3 recaps · 3 AI enrichments per month"}
-              </p>
-            </div>
+        <div className="border-2 border-[#1A1A1A]">
+          {/* Plan header strip */}
+          <div className="bg-[#1A1A1A] px-5 py-3 flex items-center justify-between">
+            <span className="font-mono text-xs font-black text-[#F4EEE0] uppercase tracking-widest">
+              {isLtd ? "Ship LTD" : isSubscribed ? "Individual" : "Free"}
+            </span>
             {isSubscribed && !isLtd && (
               <form action={createPortalSession}>
-                <Button variant="outline" size="sm" className="gap-1.5">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs font-black text-[#F4EEE0]/50 hover:text-[#F4EEE0] transition-colors"
+                >
                   <CreditCard className="h-3.5 w-3.5" />
                   Manage
-                </Button>
+                </button>
               </form>
             )}
           </div>
-
-          {/* Usage bars */}
-          <div className="space-y-4 pt-2 border-t border-border/60">
-            <UsageBar label="Recaps this month" used={recapUsed} limit={recapLimit} />
-            <UsageBar
-              label="AI enrichments this month"
-              used={enrichUsed}
-              limit={enrichLimit}
-            />
+          {/* Plan body */}
+          <div className="p-6 space-y-6">
+            <p className="font-mono text-xs text-[#1A1A1A]/40">
+              {isPaid
+                ? "50 recaps · 50 AI enrichments per month"
+                : "3 recaps · 3 AI enrichments per month"}
+            </p>
+            <div className="space-y-4 border-t-2 border-[#1A1A1A]/10 pt-4">
+              <UsageBar label="Recaps this month" used={recapUsed} limit={recapLimit} />
+              <UsageBar
+                label="AI enrichments this month"
+                used={enrichUsed}
+                limit={enrichLimit}
+              />
+            </div>
           </div>
-        </Card>
+        </div>
 
-        {/* Upgrade CTA */}
+        {/* Upgrade CTA — free users only */}
         {!isPaid && (
-          <Card className="p-6 space-y-4 border-primary/20 bg-primary/3">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <p className="font-mono font-semibold text-lg">
-                  Ship LTD —{" "}
-                  <span className="text-primary">$59 lifetime</span>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  50 recaps/month, full Focus list, AI enrichments. Pay once,
-                  use forever.
-                </p>
-                <p className="text-xs font-mono text-primary/80 font-medium">
-                  {spotsLeft} of 100 spots left
-                </p>
-              </div>
-              <Sparkles className="h-6 w-6 text-primary shrink-0 mt-0.5" />
+          <div className="bg-[#1A1A1A] p-8 space-y-6">
+            <div className="space-y-2">
+              <p className="text-4xl font-black text-[#F4EEE0] leading-tight">
+                Ship LTD — $59
+              </p>
+              <p className="text-sm text-[#F4EEE0]/50 leading-relaxed">
+                50 recaps/month, full Focus list, AI enrichments. Pay once, use forever.
+              </p>
+              <p className="font-mono text-xs font-black text-[#F4EEE0]/30">
+                {spotsLeft} of 100 spots left
+              </p>
             </div>
             <form action={createCheckoutSession}>
               <input
@@ -238,12 +225,15 @@ export default async function SettingsPage() {
                 value={process.env.NEXT_PUBLIC_STRIPE_SHIP_LTD_PRICE_ID ?? process.env.NEXT_PUBLIC_STRIPE_INDIVIDUAL_PRICE_ID}
               />
               <input type="hidden" name="productType" value="ltd" />
-              <Button className="gap-2 w-full sm:w-auto">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 bg-[#F4EEE0] text-[#1A1A1A] font-black text-sm px-8 py-3 hover:bg-[#C0392B] hover:text-white transition-colors"
+              >
                 <Zap className="h-4 w-4" />
                 Get Ship LTD — $59
-              </Button>
+              </button>
             </form>
-          </Card>
+          </div>
         )}
       </section>
     </div>
@@ -262,16 +252,16 @@ function UsageBar({
   const pct = Math.min((used / limit) * 100, 100);
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono tabular-nums text-xs">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-[#1A1A1A]/50">{label}</span>
+        <span className="font-mono tabular-nums text-xs text-[#1A1A1A]/30">
           {used} / {limit}
         </span>
       </div>
-      <div className="w-full bg-muted rounded-full h-1.5">
+      <div className="w-full bg-[#1A1A1A]/10 h-1.5">
         <div
-          className={`h-1.5 rounded-full transition-all ${
-            pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-amber-500" : "bg-primary"
+          className={`h-1.5 transition-all ${
+            pct >= 100 ? "bg-destructive" : "bg-[#C0392B]"
           }`}
           style={{ width: `${pct}%` }}
         />

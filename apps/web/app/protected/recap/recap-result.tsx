@@ -28,16 +28,17 @@ export function RecapResult({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-widest">
+    <div>
+      {/* Red header strip */}
+      <div className="bg-[#C0392B] px-4 py-2.5 flex items-center justify-between">
+        <p className="text-xs font-mono font-black text-white uppercase tracking-widest">
           {FORMAT_META[format].label}
         </p>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
-            className="gap-1.5 h-7 text-xs"
+            className="gap-1.5 h-7 text-xs text-white/80 hover:text-white hover:bg-white/15"
             onClick={onRegenerate}
             disabled={isRegenerating}
           >
@@ -48,7 +49,7 @@ export function RecapResult({
           </Button>
           <Button
             size="sm"
-            className="gap-1.5 h-7 text-xs"
+            className="gap-1.5 h-7 text-xs bg-white text-[#C0392B] hover:bg-[#F4EEE0] border-0"
             onClick={handleCopy}
           >
             {copied ? (
@@ -65,7 +66,7 @@ export function RecapResult({
           </Button>
         </div>
       </div>
-      <Card className="p-6">
+      <Card className="p-6 rounded-none border-t-0 border-l-[3px] border-l-[#C0392B]">
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{text}</p>
       </Card>
     </div>

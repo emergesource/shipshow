@@ -54,7 +54,6 @@ export function QuickNoteForm({ projects }: QuickNoteFormProps) {
         rows={6}
         required
         disabled={isSubmitting}
-        autoFocus
         onKeyDown={handleKeyDown}
       />
 
