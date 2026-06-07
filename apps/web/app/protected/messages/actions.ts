@@ -108,6 +108,49 @@ export async function regenerateMessage(messageId: string) {
   }
 }
 
+export async function sendEmail(
+  messageId: string,
+  to: string,
+  subject?: string
+) {
+  const supabase = await createClient();
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return { error: "Not authenticated" };
+  }
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return { error: "No active session" };
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/send-email`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message_id: messageId, to, subject }),
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return { error: result.error || "Failed to send email" };
+    }
+
+    revalidatePath("/protected/summaries");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error sending email:", error);
+    return { error: "Failed to send email" };
+  }
+}
+
 export async function deleteMessage(messageId: string) {
   const supabase = await createClient();
 
