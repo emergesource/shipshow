@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, FolderGit2, Users, Calendar, GitBranch, Send, FileText, Sparkles } from "lucide-react";
 import { GenerateMessageDialog } from "@/components/generate-message-dialog";
 import { MessageCard } from "@/components/message-card";
+import { ShareLinkButton } from "@/components/share-link-button";
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,7 @@ async function getSummary(id: string) {
       repository_branches,
       todoist_tasks_active_count,
       todoist_tasks_completed_count,
+      share_token,
       created_at,
       updated_at,
       projects!inner(id, name, user_id),
@@ -104,6 +106,7 @@ async function getMessages(summaryId: string) {
     .select(`
       id,
       text,
+      sent_at,
       created_at,
       channels!inner(id, name, character_limit)
     `)
@@ -176,6 +179,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <ShareLinkButton shareToken={summary.share_token} />
             <RegenerateSummaryButton summaryId={summary.id} />
             <DeleteSummaryButton summaryId={summary.id} />
           </div>

@@ -341,10 +341,14 @@ create table summaries (
   repository_branches jsonb default '{}'::jsonb,
   todoist_tasks_active_count integer default 0,
   todoist_tasks_completed_count integer default 0,
+  share_token uuid not null default gen_random_uuid(),
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 
+
+-- Unique index on share_token for public link lookups
+create unique index idx_summaries_share_token on summaries(share_token);
 
 alter table summaries enable row level security;
 grant select, insert, update, delete on table summaries to authenticated;
@@ -419,6 +423,7 @@ create table messages (
   summary_id uuid not null references summaries(id) on delete cascade,
   channel_id uuid not null references channels(id) on delete cascade,
   text text not null,
+  sent_at timestamptz,
   created_at timestamptz default now(),
   updated_at timestamptz default now(),
   unique(summary_id, channel_id)
@@ -431,3 +436,87 @@ create policy "Users can manage messages in their own projects" on messages
     for all
     using ( summary_id in (select s.id from summaries s join projects p on s.project_id = p.id where p.user_id = auth.uid()) )
     with check ( summary_id in  (select s.id from summaries s join projects p on s.project_id = p.id where p.user_id = auth.uid()) );       
+-- ============================================================================
+-- RPC: PUBLIC SHARE ACCESS
+-- Fetches shared summary data by token — SECURITY DEFINER bypasses RLS.
+-- The share_token UUID is the credential; possession of it grants read access.
+-- ============================================================================
+create or replace function get_shared_summary(p_share_token uuid)
+returns json
+language plpgsql
+security definer
+as $$
+declare
+  result json;
+begin
+  select json_build_object(
+    'id', s.id,
+    'text', s.text,
+    'period_start', s.period_start,
+    'period_end', s.period_end,
+    'created_at', s.created_at,
+    'project_name', p.name,
+    'audience_name', a.name,
+    'messages', coalesce(
+      (
+        select json_agg(json_build_object(
+          'id', m.id,
+          'text', m.text,
+          'channel_name', c.name,
+          'character_limit', c.character_limit
+        ) order by c.name)
+        from messages m
+        join channels c on m.channel_id = c.id
+        where m.summary_id = s.id
+      ),
+      '[]'::json
+    )
+  )
+  into result
+  from summaries s
+  join projects p on s.project_id = p.id
+  join audiences a on s.audience_id = a.id
+  where s.share_token = p_share_token;
+
+  return result;
+end;
+$$;
+
+grant execute on function get_shared_summary(uuid) to anon, authenticated;
+
+-- ============================================================================
+-- TRIGGER: AUTO-CREATE CLIENT AUDIENCE ON SIGNUP
+-- ============================================================================
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.profiles (id, name, subscription_status, subscription_plan, summaries_used_this_period, period_start)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'name', new.email),
+    'free',
+    'free',
+    0,
+    now()
+  );
+
+  insert into public.audiences (user_id, name, description, is_system_template, system_template_id)
+  values (
+    new.id,
+    'Client',
+    'External stakeholder interested in project progress, deliverables, and outcomes',
+    true,
+    'client'
+  );
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
